@@ -1,14 +1,36 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 @Module({
   imports: [
+    //* ConfigModule for get env variable data
     ConfigModule.forRoot({
-      isGlobal:true,
-      envFilePath:'.env'
-    })
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
+    //* Connect to database with typeorm
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        type: 'mysql',
+        host: configService.get('DB_HOST', 'localhost'),
+        port: Number(configService.get('DB_PORT', 3306)),
+        username: configService.get('DB_USER', 'root'),
+        password: configService.get('DB_PASS', ''),
+        database: configService.get('DB_NAME', 'hr_db'),
+        entities: [join(__dirname, '/**/entities/*.entity{.ts,.js}')],
+        synchronize: configService.get('DB_SYNCHRONIZE', 'true') === 'true',
+      }),
+      inject: [ConfigService],
+    }),
   ],
   controllers: [AppController],
   providers: [AppService],
