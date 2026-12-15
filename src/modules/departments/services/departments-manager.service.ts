@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Department } from './../entities/department.entity.js';
-import { CreateDepartmentDto } from './../dto/create-department.dto.js';
+import { Department } from '../entities/department.entity.js';
+import { CreateDepartmentDto } from '../dto/create-department.dto.js';
 import { UpdateDepartmentDto } from '../dto/update-department.dto.js';
 
 /**
@@ -31,7 +31,9 @@ export class DepartmentsManagerService {
 
   /** Retrieve a department by its ID. */
   async findOne(id: number): Promise<Department> {
-    const department = await this.departmentRepository.findOne({ where: { id } });
+    const department = await this.departmentRepository.findOne({
+      where: { id },
+    });
     if (!department) {
       throw new NotFoundException(`Department with id ${id} not found`);
     }

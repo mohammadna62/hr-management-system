@@ -1,5 +1,15 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UnauthorizedException } from '@nestjs/common';
-import { DepartmentsManagerService } from './../services/manager-departments.service.js';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { DepartmentsManagerService } from '../services/departments-manager.service.js';
 import { CreateDepartmentDto } from '../dto/create-department.dto.js';
 import { UpdateDepartmentDto } from '../dto/update-department.dto.js';
 import { Department } from '../entities/department.entity.js';
@@ -46,7 +56,9 @@ export class DepartmentsManagerController {
 
   /** DELETE /admin/departments/:id */
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number): Promise<{ success: boolean }> {
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<{ success: boolean }> {
     await this.departmentsService.remove(id);
     return { success: true };
   }

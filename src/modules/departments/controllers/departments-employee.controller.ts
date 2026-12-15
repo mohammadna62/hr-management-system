@@ -1,6 +1,5 @@
-
 import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
-import { DepartmentsEmployeeService } from '../services/employee-departments.service.js';
+import { DepartmentsEmployeeService } from '../services/departments-employee.service.js';
 import { Department } from '../entities/department.entity.js';
 //import { ApiBearerAuth } from '@nestjs/swagger';
 //import { Role } from '../../../shared/enums/user-role.enum';
@@ -13,7 +12,9 @@ import { Department } from '../entities/department.entity.js';
 //@Roles(Role.EMPLOYEE)
 @Controller('employee/departments')
 export class DepartmentsEmployeeController {
-  constructor(private readonly departmentsService: DepartmentsEmployeeService) {}
+  constructor(
+    private readonly departmentsService: DepartmentsEmployeeService,
+  ) {}
 
   /** GET /employee/departments */
   @Get()
