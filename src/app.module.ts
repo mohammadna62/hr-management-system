@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { DepartmentsModule } from './modules/departments/department.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -31,6 +32,8 @@ const __dirname = dirname(__filename);
       }),
       inject: [ConfigService],
     }),
+    //* Import Project Module
+    DepartmentsModule
   ],
   controllers: [AppController],
   providers: [AppService],
