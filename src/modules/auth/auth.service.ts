@@ -163,4 +163,32 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     });
   }
+
+  async logout(userId: number) {
+    await this.rtRepository
+      .createQueryBuilder()
+      .update(RefreshToken)
+      .set({ revokedAt: () => 'NOW()' })
+      .where('userId = :id', { id: userId })
+      .execute();
+  }
+
+  async findUserById(id: number): Promise<Pick<User, 'id' | 'role'>> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      select: {
+        id: true,
+        role: true,
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid token');
+    }
+
+    return {
+      id: user.id,
+      role: user.role,
+    };
+  }
 }
