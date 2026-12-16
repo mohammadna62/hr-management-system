@@ -9,7 +9,7 @@ import { Repository } from 'typeorm';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { Role } from '../../shared/enums/user-role.enum.js';
 import { JwtService } from '@nestjs/jwt';
-
+import { IsNull } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 
@@ -26,12 +26,18 @@ export class AuthService {
 
   async register(mobile: string, password: string, role: Role = Role.EMPLOYEE) {
     const passwordHashed = await bcrypt.hash(password, 12);
-    const user = await this.userRepository.create({
+
+    const user = this.userRepository.create({
       mobile,
       password: passwordHashed,
       role,
     });
-    return this.userRepository.save(user);
+
+    const savedUser = await this.userRepository.save(user);
+
+    const { password: hashedPassword, ...userWithoutPassword } = savedUser;
+
+    return userWithoutPassword;
   }
 
   async validateUser(
@@ -42,7 +48,7 @@ export class AuthService {
       where: { mobile },
     });
 
-    if (!user) throw new NotFoundException('Wrong Data');
+    if (!user) throw new UnauthorizedException('Wrong Data');
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
@@ -79,8 +85,82 @@ export class AuthService {
       return {
         accessToken,
         refreshToken,
-        user,
+        user: {
+          id: user.id,
+          role: user.role,
+        },
       };
     }
+  }
+  async refreshToken(userId: number, providedRefreshToken: string) {
+    // Use a database transaction to ensure that refresh token rotation is atomic.
+    // This prevents the old token from being revoked unless the new token is successfully saved.
+    return this.rtRepository.manager.transaction(async (manager) => {
+      const refreshTokenRepository = manager.getRepository(RefreshToken);
+
+      const tokens = await refreshTokenRepository.find({
+        where: {
+          user: { id: userId },
+          revokedAt: IsNull(),
+        },
+        relations: {
+          user: true,
+        },
+        lock: {
+          mode: 'pessimistic_write',
+        },
+      });
+
+      for (const rt of tokens) {
+        const match = await bcrypt.compare(providedRefreshToken, rt.tokenHash);
+
+        if (!match) continue;
+
+        // Revoke the current refresh token
+        rt.revokedAt = new Date();
+        await refreshTokenRepository.save(rt);
+
+        const user = rt.user;
+
+        const payload = {
+          sub: user.id,
+          role: user.role,
+        };
+
+        // Generate a new access token
+        const newAccessToken = this.jwtService.sign(
+          {
+            sub: user.id,
+          },
+          {
+            secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
+            expiresIn: this.config.get('ACCESS_TOKEN_EXPIRE') || '15m',
+          },
+        );
+
+        // Generate a new refresh token
+        const newRefreshToken = this.jwtService.sign(payload, {
+          secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
+          expiresIn: this.config.get('REFRESH_TOKEN_EXPIRE') || '14d',
+        });
+
+        // Hash the new refresh token before storing it
+        const tokenHash = await bcrypt.hash(newRefreshToken, 12);
+
+        const newRefreshTokenEntity = refreshTokenRepository.create({
+          tokenHash,
+          user,
+        });
+
+        await refreshTokenRepository.save(newRefreshTokenEntity);
+
+        return {
+          accessToken: newAccessToken,
+          refreshToken: newRefreshToken,
+        };
+      }
+
+      throw new UnauthorizedException('Invalid refresh token');
+    });
   }
 }
