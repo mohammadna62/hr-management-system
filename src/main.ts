@@ -1,12 +1,69 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
+import { ValidationPipe } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
   const port = configService.get('PORT', 3001);
   const appName = configService.get('APP_NAME', 3001);
+  //* Set Global Api Prefix
+  app.setGlobalPrefix('api/v1');
+
+  //* Enable Validation Global
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+    // @Manager swagger
+  const managerConfig = new DocumentBuilder()
+    .setTitle('HR Management API')
+    .setDescription(
+      'API endpoints for managers to manage departments, employees, and HR operations.',
+    )
+    .setVersion('1.0')
+    .build();
+
+  const managerDocument = SwaggerModule.createDocument(app, managerConfig, {
+    include: [AppModule],
+    deepScanRoutes: true,
+  });
+  SwaggerModule.setup('api/v1/manager/docs', app, managerDocument);
+  
+  //* @Employee Swagger
+const employeeConfig = new DocumentBuilder()
+  .setTitle('HR API - Employee Routes')
+  .setDescription(
+    'These endpoints are designed for employees and will be used in the employee panel.',
+  )
+  .setVersion('1.0')
+  .addBearerAuth()
+  .build();
+
+const employeeDocument = SwaggerModule.createDocument(app, employeeConfig, {
+  include: [AppModule],
+  deepScanRoutes: true,
+});
+
+if (employeeDocument.paths) {
+  Object.keys(employeeDocument.paths).forEach((path) => {
+    if (
+      !path.includes('/employee') &&
+      !path.includes('/auth') &&
+      !path.includes('/uploads')
+    ) {
+      delete employeeDocument.paths[path];
+    }
+  });
+}
+
+SwaggerModule.setup('api/v1/employee/docs', app, employeeDocument);
+
   await app.listen(port);
   console.log(`🚀 ${appName} is running on : ${port}`);
 }

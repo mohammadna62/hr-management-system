@@ -8,6 +8,10 @@ import { dirname, join } from 'node:path';
 import { DepartmentsModule } from './modules/departments/department.module.js';
 import { TasksModule } from './common/tasks/tasks.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { APP_GUARD } from '@nestjs/core';
+import { jwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from './modules/auth/guards/roles.guard.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -36,10 +40,21 @@ const __dirname = dirname(__filename);
     }),
     //* Import Project Module
     DepartmentsModule,
+    AuthModule,
     ScheduleModule.forRoot(),
     TasksModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: jwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
 })
 export class AppModule {}
