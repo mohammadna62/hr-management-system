@@ -92,7 +92,18 @@ export class AuthService {
       };
     }
   }
-  async refreshToken(userId: number, providedRefreshToken: string) {
+  async refreshToken(providedRefreshToken: string) {
+    let payload: { sub: number; role: Role };
+
+    try {
+      payload = this.jwtService.verify(providedRefreshToken, {
+        secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    const userId = payload.sub;
     // Use a database transaction to ensure that refresh token rotation is atomic.
     // This prevents the old token from being revoked unless the new token is successfully saved.
     return this.rtRepository.manager.transaction(async (manager) => {
