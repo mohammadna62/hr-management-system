@@ -20,7 +20,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-    // @Manager swagger
+  // @Manager swagger
   const managerConfig = new DocumentBuilder()
     .setTitle('HR Management API')
     .setDescription(
@@ -33,36 +33,47 @@ async function bootstrap() {
     include: [AppModule],
     deepScanRoutes: true,
   });
+  if (managerDocument.paths) {
+    Object.keys(managerDocument.paths).forEach((path) => {
+      if (
+        !path.includes('/manager') &&
+        !path.includes('/auth') &&
+        !path.includes('/uploads')
+      ) {
+        delete managerDocument.paths[path];
+      }
+    });
+  }
   SwaggerModule.setup('api/v1/manager/docs', app, managerDocument);
-  
+
   //* @Employee Swagger
-const employeeConfig = new DocumentBuilder()
-  .setTitle('HR API - Employee Routes')
-  .setDescription(
-    'These endpoints are designed for employees and will be used in the employee panel.',
-  )
-  .setVersion('1.0')
-  .addBearerAuth()
-  .build();
+  const employeeConfig = new DocumentBuilder()
+    .setTitle('HR API - Employee Routes')
+    .setDescription(
+      'These endpoints are designed for employees and will be used in the employee panel.',
+    )
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
 
-const employeeDocument = SwaggerModule.createDocument(app, employeeConfig, {
-  include: [AppModule],
-  deepScanRoutes: true,
-});
-
-if (employeeDocument.paths) {
-  Object.keys(employeeDocument.paths).forEach((path) => {
-    if (
-      !path.includes('/employee') &&
-      !path.includes('/auth') &&
-      !path.includes('/uploads')
-    ) {
-      delete employeeDocument.paths[path];
-    }
+  const employeeDocument = SwaggerModule.createDocument(app, employeeConfig, {
+    include: [AppModule],
+    deepScanRoutes: true,
   });
-}
 
-SwaggerModule.setup('api/v1/employee/docs', app, employeeDocument);
+  if (employeeDocument.paths) {
+    Object.keys(employeeDocument.paths).forEach((path) => {
+      if (
+        !path.includes('/employee') &&
+        !path.includes('/auth') &&
+        !path.includes('/uploads')
+      ) {
+        delete employeeDocument.paths[path];
+      }
+    });
+  }
+
+  SwaggerModule.setup('api/v1/employee/docs', app, employeeDocument);
 
   await app.listen(port);
   console.log(`🚀 ${appName} is running on : ${port}`);
