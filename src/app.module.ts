@@ -6,6 +6,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { DepartmentsModule } from './modules/departments/department.module.js';
+import { TasksModule } from './common/tasks/tasks.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -33,7 +35,9 @@ const __dirname = dirname(__filename);
       inject: [ConfigService],
     }),
     //* Import Project Module
-    DepartmentsModule
+    DepartmentsModule,
+    ScheduleModule.forRoot(),
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
