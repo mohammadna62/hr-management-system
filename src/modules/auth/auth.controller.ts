@@ -1,9 +1,24 @@
-import { Body, Controller, Post, UnauthorizedException } from '@nestjs/common';
+
+import {
+  Body,
+  Controller,
+  Post,
+  Request as Req,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { Request as ExpressRequest } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-import { RefreshToken } from './entities/refresh-token.entity.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import { Role } from '../../shared/enums/user-role.enum.js';
+
+interface AuthenticatedRequest extends ExpressRequest {
+  user: {
+    id: number;
+    role: Role;
+  };
+}
 
 @Controller('auth')
 export class AuthController {
@@ -11,13 +26,20 @@ export class AuthController {
 
   @Post('register')
   async register(@Body() dto: RegisterDto) {
-    const user = await this.authService.register(dto.mobile, dto.password);
+    const user = await this.authService.register(
+      dto.mobile,
+      dto.password,
+    );
+
     return user;
   }
 
   @Post('login')
   async login(@Body() dto: LoginDto) {
-    const user = await this.authService.validateUser(dto.mobile, dto.password);
+    const user = await this.authService.validateUser(
+      dto.mobile,
+      dto.password,
+    );
 
     const tokens = await this.authService.login(user);
 
@@ -27,18 +49,27 @@ export class AuthController {
       role: user.role,
     };
   }
+
   @Post('refresh')
   async refresh(@Body() dto: RefreshTokenDto) {
-    if (!dto.refreshToken) throw new UnauthorizedException('Refresh Token ');
-    const tokens = await this.authService.refreshToken(dto.refreshToken);
+    if (!dto.refreshToken) {
+      throw new UnauthorizedException('Refresh Token Missing');
+    }
+
+    const tokens = await this.authService.refreshToken(
+      dto.refreshToken,
+    );
 
     return {
       refreshToken: tokens?.refreshToken,
       accessToken: tokens?.accessToken,
     };
   }
+
   @Post('logout')
-  async logout(){
-    await this.logout()
+  async logout(@Req() req: AuthenticatedRequest) {
+    await this.authService.logout(req.user.id);
+
+    return { message: 'Logged out successfully' };
   }
 }
