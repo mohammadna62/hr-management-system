@@ -2,7 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  ManyToMany,
+  ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
@@ -22,6 +22,6 @@ export class RefreshToken {
   @Column({ type: 'timestamp', nullable: true })
   revokedAt: Date | null;
 
-  @ManyToMany(() => User, (user) => user.refreshTokens)
+  @ManyToOne(() => User, (user) => user.refreshTokens)
   user: Relation<User>;
 }

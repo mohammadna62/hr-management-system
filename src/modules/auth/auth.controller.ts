@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -12,6 +11,8 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { Role } from '../../shared/enums/user-role.enum.js';
+import { Public } from './decorators/public.decorator.js';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: {
@@ -23,23 +24,21 @@ interface AuthenticatedRequest extends ExpressRequest {
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
-
+  @Public()
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     const user = await this.authService.register(
       dto.mobile,
       dto.password,
+      dto.role,
     );
 
     return user;
   }
-
+  @Public()
   @Post('login')
   async login(@Body() dto: LoginDto) {
-    const user = await this.authService.validateUser(
-      dto.mobile,
-      dto.password,
-    );
+    const user = await this.authService.validateUser(dto.mobile, dto.password);
 
     const tokens = await this.authService.login(user);
 
@@ -49,23 +48,21 @@ export class AuthController {
       role: user.role,
     };
   }
-
+  @Public()
   @Post('refresh')
   async refresh(@Body() dto: RefreshTokenDto) {
     if (!dto.refreshToken) {
       throw new UnauthorizedException('Refresh Token Missing');
     }
 
-    const tokens = await this.authService.refreshToken(
-      dto.refreshToken,
-    );
+    const tokens = await this.authService.refreshToken(dto.refreshToken);
 
     return {
       refreshToken: tokens?.refreshToken,
       accessToken: tokens?.accessToken,
     };
   }
-
+  @ApiBearerAuth()
   @Post('logout')
   async logout(@Req() req: AuthenticatedRequest) {
     await this.authService.logout(req.user.id);

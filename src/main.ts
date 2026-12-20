@@ -3,6 +3,7 @@ import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { TransformResponseInterceptor } from './common/interceptors/transform-response.interceptor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -20,6 +21,8 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  //* Enable Response Transportation  Interceptor
+  app.useGlobalInterceptors(new TransformResponseInterceptor)
   // @Manager swagger
   const managerConfig = new DocumentBuilder()
     .setTitle('HR Management API')
