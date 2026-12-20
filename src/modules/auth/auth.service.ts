@@ -1,17 +1,18 @@
+
 import {
+  ConflictException,
   Injectable,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity.js';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { Role } from '../../shared/enums/user-role.enum.js';
 import { JwtService } from '@nestjs/jwt';
-import { IsNull } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import { createHash } from 'node:crypto';
 
 @Injectable()
 export class AuthService {
@@ -24,7 +25,23 @@ export class AuthService {
     private config: ConfigService,
   ) {}
 
-  async register(mobile: string, password: string, role: Role = Role.EMPLOYEE) {
+  private hashRefreshToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  async register(
+    mobile: string,
+    password: string,
+    role: Role = Role.EMPLOYEE,
+  ) {
+    const alreadyExistMobile = await this.findUserByMobile(mobile);
+
+    if (alreadyExistMobile) {
+      throw new ConflictException(
+        'This mobile number is already registered',
+      );
+    }
+
     const passwordHashed = await bcrypt.hash(password, 12);
 
     const user = this.userRepository.create({
@@ -48,50 +65,59 @@ export class AuthService {
       where: { mobile },
     });
 
-    if (!user) throw new UnauthorizedException('Wrong Data');
+    if (!user) {
+      throw new UnauthorizedException('Wrong Data');
+    }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
-    if (!isPasswordValid) throw new UnauthorizedException('Wrong Data');
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Wrong Data');
+    }
 
     const { password: hashedPassword, ...userWithoutPassword } = user;
 
     return userWithoutPassword;
   }
+
   async login(user: Pick<User, 'id' | 'role'>) {
-    {
-      const payload = {
+    const payload = {
+      sub: user.id,
+      role: user.role,
+    };
+
+    // Access Token
+    const accessToken = this.jwtService.sign(
+      {
         sub: user.id,
+      },
+      {
+        secret: this.config.get('JWT_ACCESS_SECRET'),
+        expiresIn: this.config.get('ACCESS_TOKEN_EXPIRE') || '15m',
+      },
+    );
+
+    // Refresh Token
+    const refreshToken = this.jwtService.sign(payload, {
+      secret: this.config.get('JWT_REFRESH_SECRET'),
+      expiresIn: this.config.get('REFRESH_TOKEN_EXPIRE') || '14d',
+    });
+
+    const tokenHash = this.hashRefreshToken(refreshToken);
+
+    const rt = this.rtRepository.create({ tokenHash, user });
+    await this.rtRepository.save(rt);
+
+    return {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
         role: user.role,
-      };
-      //Access Token
-      const accessToken = this.jwtService.sign(
-        {
-          sub: user.id,
-        },
-        {
-          secret: this.config.get('JWT_ACCESS_SECRET'),
-          expiresIn: this.config.get('ACCESS_TOKEN_EXPIRE') || '15m',
-        },
-      );
-      //Refresh Token
-      const refreshToken = this.jwtService.sign(payload, {
-        secret: this.config.get('JWT_REFRESH_SECRET'),
-        expiresIn: this.config.get('REFRESH_TOKEN_EXPIRE') || '14d',
-      });
-      const tokenHash = await bcrypt.hash(refreshToken, 12);
-      const rt = this.rtRepository.create({ tokenHash, user });
-      await this.rtRepository.save(rt);
-      return {
-        accessToken,
-        refreshToken,
-        user: {
-          id: user.id,
-          role: user.role,
-        },
-      };
-    }
+      },
+    };
   }
+
   async refreshToken(providedRefreshToken: string) {
     let payload: { sub: number; role: Role };
 
@@ -104,8 +130,7 @@ export class AuthService {
     }
 
     const userId = payload.sub;
-    // Use a database transaction to ensure that refresh token rotation is atomic.
-    // This prevents the old token from being revoked unless the new token is successfully saved.
+
     return this.rtRepository.manager.transaction(async (manager) => {
       const refreshTokenRepository = manager.getRepository(RefreshToken);
 
@@ -123,7 +148,8 @@ export class AuthService {
       });
 
       for (const rt of tokens) {
-        const match = await bcrypt.compare(providedRefreshToken, rt.tokenHash);
+        const match =
+          this.hashRefreshToken(providedRefreshToken) === rt.tokenHash;
 
         if (!match) continue;
 
@@ -133,7 +159,7 @@ export class AuthService {
 
         const user = rt.user;
 
-        const payload = {
+        const newPayload = {
           sub: user.id,
           role: user.role,
         };
@@ -150,13 +176,13 @@ export class AuthService {
         );
 
         // Generate a new refresh token
-        const newRefreshToken = this.jwtService.sign(payload, {
+        const newRefreshToken = this.jwtService.sign(newPayload, {
           secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
           expiresIn: this.config.get('REFRESH_TOKEN_EXPIRE') || '14d',
         });
 
         // Hash the new refresh token before storing it
-        const tokenHash = await bcrypt.hash(newRefreshToken, 12);
+        const tokenHash = this.hashRefreshToken(newRefreshToken);
 
         const newRefreshTokenEntity = refreshTokenRepository.create({
           tokenHash,
@@ -201,5 +227,15 @@ export class AuthService {
       id: user.id,
       role: user.role,
     };
+  }
+
+  async findUserByMobile(mobile: string) {
+    const user = await this.userRepository.findOne({
+      where: { mobile },
+    });
+
+    if (!user) return false;
+
+    return user;
   }
 }

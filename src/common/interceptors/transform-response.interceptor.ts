@@ -41,10 +41,24 @@ export class TransformResponseInterceptor<T>
           response.statusCode = 200;
         }
 
-        return this.buildResponse(
-          data ?? null,
-          this.getDefaultMessage(request.method, statusCode),
-        );
+        // Use the custom message if provided; otherwise, use the default message
+        const hasCustomMessage =
+          data !== null &&
+          typeof data === 'object' &&
+          'message' in data;
+
+        const message = hasCustomMessage
+          ? String(data.message)
+          : this.getDefaultMessage(request.method, statusCode);
+
+        // Remove the message property from data to avoid duplication
+        const responseData = hasCustomMessage
+          ? Object.fromEntries(
+              Object.entries(data).filter(([key]) => key !== 'message'),
+            )
+          : data ?? null;
+
+        return this.buildResponse(responseData as T | null, message);
       }),
     );
   }
