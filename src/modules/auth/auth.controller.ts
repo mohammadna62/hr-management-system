@@ -12,7 +12,7 @@ import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { Role } from '../../shared/enums/user-role.enum.js';
 import { Public } from './decorators/public.decorator.js';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: {
@@ -20,7 +20,7 @@ interface AuthenticatedRequest extends ExpressRequest {
     role: Role;
   };
 }
-
+@ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}

@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <title>Leave Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="../utils/app.css">
+
+  <style>
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+
+    header {
+      padding: 20px 28px;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    main {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #e5e7eb;
+    }
+
+    /* ===== Leave Balance ===== */
+    .balances {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+    }
+
+    .balance-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .balance-box strong {
+      font-size: 18px;
+      display: block;
+    }
+
+    .balance-box span {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    /* ===== Form ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #374151;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 26px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: #0ea5e9;
+      color: #fff;
+    }
+
+    /* ===== Table ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: right;
+    }
+
+    th {
+      background: #f9fafb;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .status {
+      font-weight: 600;
+    }
+
+    .pending { color: #f59e0b; }
+    .approved { color: #16a34a; }
+    .rejected { color: #dc2626; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Leave Management System</h1>
+</header>
+
+<main>
+
+  <!-- Leave Balance -->
+  <div class="card">
+    <strong>Leave Balance</strong>
+
+    <div class="balances" style="margin-top:16px">
+      <div class="balance-box">
+        <strong>10 Days</strong>
+        <span>Annual Leave</span>
+      </div>
+      <div class="balance-box">
+        <strong>5 Days</strong>
+        <span>Sick Leave</span>
+      </div>
+      <div class="balance-box">
+        <strong>Unlimited</strong>
+        <span>Unpaid Leave</span>
+      </div>
+      <div class="balance-box">
+        <strong>12 Hours</strong>
+        <span>Hourly Leave</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Request -->
+  <div class="card">
+    <strong>New Leave Request</strong>
+
+    <div class="form-grid" style="margin-top:16px">
+      <div>
+        <label>Leave Type</label>
+        <select id="type">
+          <option value="annual">Annual Leave</option>
+          <option value="sick">Sick Leave</option>
+          <option value="unpaid">Unpaid Leave</option>
+          <option value="hourly">Hourly Leave</option>
+        </select>
+      </div>
+
+      <div>
+        <label>From Date</label>
+        <input type="text" id="from">
+      </div>
+
+      <div>
+        <label>To Date</label>
+        <input type="text" id="to">
+      </div>
+
+      <div style="grid-column: 1 / -1">
+        <label>Description</label>
+        <textarea id="desc" rows="3"></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="submitLeave()">Submit Request</button>
+    </div>
+  </div>
+
+  <!-- Leave Requests List -->
+  <div class="card">
+    <strong>Leave Request History</strong>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="leave-table"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<script>
+  // ===== Guard =====
+  if (localStorage.getItem('role') !== 'employee') {
+    window.location.href = '../login.php';
+  }
+
+  // Sample data
+  let leaves = [
+    {
+      id: 1,
+      type: 'Annual Leave',
+      from: '1403/09/20',
+      to: '1403/09/22',
+      status: 'pending'
+    },
+    {
+      id: 2,
+      type: 'Hourly Leave',
+      from: '1403/09/15',
+      to: '1403/09/15',
+      status: 'approved'
+    }
+  ];
+
+  function renderTable() {
+    const tbody = document.getElementById('leave-table');
+    tbody.innerHTML = '';
+
+    leaves.forEach(l => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${l.type}</td>
+          <td>${l.from}</td>
+          <td>${l.to}</td>
+          <td class="status ${l.status}">
+            ${l.status === 'pending' ? 'Pending' :
+              l.status === 'approved' ? 'Approved' : 'Rejected'}
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  function submitLeave() {
+    const typeMap = {
+      annual: 'Annual Leave',
+      sick: 'Sick Leave',
+      unpaid: 'Unpaid Leave',
+      hourly: 'Hourly Leave'
+    };
+
+    leaves.unshift({
+      id: Date.now(),
+      type: typeMap[type.value],
+      from: from.value,
+      to: to.value,
+      status: 'pending'
+    });
+
+    showToast('Leave request submitted successfully', 'success');
+    renderTable();
+  }
+
+  renderTable();
+</script>
+
+</body>
+</html>
