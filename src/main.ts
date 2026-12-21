@@ -22,7 +22,7 @@ async function bootstrap() {
     }),
   );
   //* Enable Response Transportation  Interceptor
-  app.useGlobalInterceptors(new TransformResponseInterceptor)
+  app.useGlobalInterceptors(new TransformResponseInterceptor());
   // @Manager swagger
   const managerConfig = new DocumentBuilder()
     .setTitle('HR Management API')
@@ -30,6 +30,7 @@ async function bootstrap() {
       'API endpoints for managers to manage departments, employees, and HR operations.',
     )
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
 
   const managerDocument = SwaggerModule.createDocument(app, managerConfig, {

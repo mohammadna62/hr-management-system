@@ -13,16 +13,16 @@ import { DepartmentsManagerService } from '../services/departments-manager.servi
 import { CreateDepartmentDto } from '../dto/create-department.dto.js';
 import { UpdateDepartmentDto } from '../dto/update-department.dto.js';
 import { Department } from '../entities/department.entity.js';
-//import { ApiBearerAuth } from '@nestjs/swagger.js';
-//import { Role } from '../../../shared/enums/user-role.enum.js';
-//import { Roles } from '../../../modules/auth/decorators/roles..js';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { Role } from '../../../shared/enums/user-role.enum.js';
+import { Roles } from '../../../modules/auth/decorators/roles.decorator.js';
 
 /**
  * Admin controller for managing departments.
  * Provides CRUD endpoints for department management.
  */
-//@ApiBearerAuth()
-//@Roles(Role.MANAGER)
+@ApiBearerAuth()
+@Roles(Role.MANAGER)
 @Controller('manager/departments')
 export class DepartmentsManagerController {
   constructor(private readonly departmentsService: DepartmentsManagerService) {}

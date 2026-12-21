@@ -1,4 +1,3 @@
-
 import {
   ConflictException,
   Injectable,
@@ -29,17 +28,11 @@ export class AuthService {
     return createHash('sha256').update(token).digest('hex');
   }
 
-  async register(
-    mobile: string,
-    password: string,
-    role: Role = Role.EMPLOYEE,
-  ) {
+  async register(mobile: string, password: string, role: Role = Role.EMPLOYEE) {
     const alreadyExistMobile = await this.findUserByMobile(mobile);
 
     if (alreadyExistMobile) {
-      throw new ConflictException(
-        'This mobile number is already registered',
-      );
+      throw new ConflictException('This mobile number is already registered');
     }
 
     const passwordHashed = await bcrypt.hash(password, 12);
