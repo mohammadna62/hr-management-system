@@ -1,4 +1,3 @@
-
 const API_BASE_URL = 'http://localhost:3000/api/v1'; // TODO: Move to environment variables
 
 async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
@@ -21,7 +20,12 @@ async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
     const result = await res.json();
 
     if (!res.ok) {
-      handleApiError(result);
+      if (url === '/auth/login' && res.status === 401) {
+        showToast('Invalid mobile number or password', 'error');
+        throw result;
+      }
+
+      await handleApiError(result);
       throw result;
     }
 
@@ -44,37 +48,36 @@ async function handleApiError(error) {
 
   // NestJS Validation Errors (array)
   if (Array.isArray(error.message)) {
-    error.message.forEach(msg => showToast(msg, 'error'));
+    error.message.forEach((msg) => showToast(msg, 'error'));
     return;
   }
 
   // Unauthorized
   if (error.statusCode === 401) {
     const refreshToken = localStorage.getItem('refreshToken');
-    
-    if(refreshToken){
-        try{
-            const result = await apiRequest({
-            url: '/auth/refresh',
-            method: 'POST',
-            body: { "refreshToken": refreshToken }
+
+    if (refreshToken) {
+      try {
+        const result = await apiRequest({
+          url: '/auth/refresh',
+          method: 'POST',
+          body: { refreshToken: refreshToken },
         });
 
+        if (result.success) {
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
 
-        if(result.success){
-            localStorage.removeItem('accessToken');
-            localStorage.removeItem('refreshToken');
-
-            // Store the new session
-            localStorage.setItem('accessToken', result.data.accessToken);
-            localStorage.setItem('refreshToken', result.data.refreshToken);
-            window.location.reload();
-        }else window.location.href = '../index.html';
-        }catch{
-            window.location.href = '../index.html'; 
-        }
-    } else {
+          // Store the new session
+          localStorage.setItem('accessToken', result.data.accessToken);
+          localStorage.setItem('refreshToken', result.data.refreshToken);
+          window.location.reload();
+        } else window.location.href = '../index.html';
+      } catch {
         window.location.href = '../index.html';
+      }
+    } else {
+      window.location.href = '../index.html';
     }
   }
 
