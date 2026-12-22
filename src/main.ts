@@ -13,6 +13,12 @@ async function bootstrap() {
   //* Set Global Api Prefix
   app.setGlobalPrefix('api/v1');
 
+  //* Enable Cores
+  app.enableCors({
+     origin: true,
+    credentials: true
+  })
+
   //* Enable Validation Global
   app.useGlobalPipes(
     new ValidationPipe({
