@@ -33,9 +33,7 @@ async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
       throw result;
     }
 
-    // if (result.message && method != 'GET') {
-    //   showToast(result.message, 'success');
-    // }
+     
 
     return result;
   } catch (err) {
