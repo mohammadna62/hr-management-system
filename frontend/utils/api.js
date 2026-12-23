@@ -1,4 +1,3 @@
-
 const API_BASE_URL = 'http://localhost:3000/api/v1'; // TODO: Move to environment variables
 
 async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
@@ -21,11 +20,20 @@ async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
     const result = await res.json();
 
     if (!res.ok) {
-      // Login and logout should not trigger token refresh
-      if (
-        (url === '/auth/login' || url === '/auth/logout') &&
-        res.status === 401
-      ) {
+      // Login errors should not trigger token refresh
+      if (url === '/auth/login' && res.status === 401) {
+        showToast('Invalid mobile number or password', 'error');
+        throw result;
+      }
+
+      // Refresh failure means the session has expired
+      if (url === '/auth/refresh' && res.status === 401) {
+        handleSessionExpired();
+        throw result;
+      }
+
+      // Logout errors should not trigger token refresh
+      if (url === '/auth/logout' && res.status === 401) {
         throw result;
       }
 
@@ -33,13 +41,28 @@ async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
       throw result;
     }
 
-     
+    // if (result.message && method != 'GET') {
+    //   showToast(result.message, 'success');
+    // }
 
     return result;
   } catch (err) {
     console.error('API Error:', err);
     throw err;
   }
+}
+
+function handleSessionExpired() {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('role');
+
+  window.location.replace(
+    window.location.pathname.includes('/employee-panel/') ||
+      window.location.pathname.includes('/manager-panel/')
+      ? '../login.html'
+      : './login.html',
+  );
 }
 
 async function handleApiError(error) {
@@ -66,23 +89,22 @@ async function handleApiError(error) {
           body: { refreshToken: refreshToken },
         });
 
-        if (result.success) {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-
-          // Store the new session
+        if (result.success && result.data) {
           localStorage.setItem('accessToken', result.data.accessToken);
           localStorage.setItem('refreshToken', result.data.refreshToken);
+
           window.location.reload();
         } else {
-          window.location.href = '../login.html';
+          handleSessionExpired();
         }
       } catch {
-        window.location.href = '../login.html';
+        handleSessionExpired();
       }
     } else {
-      window.location.href = '../login.html';
+      handleSessionExpired();
     }
+
+    return;
   }
 
   // Bad Request with a single message
