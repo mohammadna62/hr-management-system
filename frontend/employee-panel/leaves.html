@@ -224,14 +224,16 @@
   </div>
 
 </main>
-<script src="../utils/auth-guard.js"></script>
 <script src="../utils/api.js"></script>
 <script src="../utils/toast.js"></script>
 <script src="../utils/logout.js"></script>
 <script>
+  checkSession();
+</script>
+<script>
   // ===== Guard =====
   if (localStorage.getItem('role') !== 'employee') {
-    window.location.href = '../login.php';
+    window.location.href = '../login.html';
   }
 
   // Sample data
