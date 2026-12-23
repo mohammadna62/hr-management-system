@@ -1,3 +1,4 @@
+
 const API_BASE_URL = 'http://localhost:3000/api/v1'; // TODO: Move to environment variables
 
 async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
@@ -20,8 +21,11 @@ async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
     const result = await res.json();
 
     if (!res.ok) {
-      if (url === '/auth/login' && res.status === 401) {
-        showToast('Invalid mobile number or password', 'error');
+      // Login and logout should not trigger token refresh
+      if (
+        (url === '/auth/login' || url === '/auth/logout') &&
+        res.status === 401
+      ) {
         throw result;
       }
 
@@ -72,12 +76,14 @@ async function handleApiError(error) {
           localStorage.setItem('accessToken', result.data.accessToken);
           localStorage.setItem('refreshToken', result.data.refreshToken);
           window.location.reload();
-        } else window.location.href = '../index.html';
+        } else {
+          window.location.href = '../login.html';
+        }
       } catch {
-        window.location.href = '../index.html';
+        window.location.href = '../login.html';
       }
     } else {
-      window.location.href = '../index.html';
+      window.location.href = '../login.html';
     }
   }
 
