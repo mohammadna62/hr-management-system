@@ -1,3 +1,4 @@
+const FRONTEND_ROOT = new URL('../', document.currentScript.src);
 
 async function logout() {
   const accessToken = localStorage.getItem('accessToken');
@@ -17,7 +18,7 @@ async function logout() {
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('role');
 
-    window.location.href = '../login.html';
+    window.location.href = new URL('login.html', FRONTEND_ROOT).href;
   }
 }
 
