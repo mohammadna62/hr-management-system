@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { APP_GUARD } from '@nestjs/core';
 import { jwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './modules/auth/guards/roles.guard.js';
+import { AttendanceModule } from './modules/attendances/attendances.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -43,6 +44,7 @@ const __dirname = dirname(__filename);
     AuthModule,
     ScheduleModule.forRoot(),
     TasksModule,
+    AttendanceModule,
   ],
   controllers: [AppController],
   providers: [

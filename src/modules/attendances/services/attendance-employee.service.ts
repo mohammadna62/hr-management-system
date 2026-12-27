@@ -10,7 +10,7 @@ export class AttendanceEmployeeService {
     @InjectRepository(Attendance)
     private readonly attendanceRepo: Repository<Attendance>,
   ) {}
-   async checkIn(userId: number, j_date: string, notes?: string) {
+   async checkIn(userId: number, j_date?: string, notes?: string) {
         if(!j_date) throw new BadRequestException('Enter the date');
 
         const opened_attendance = await this.attendanceRepo.find({
