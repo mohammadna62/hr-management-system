@@ -18,7 +18,7 @@ export class CheckInOutDto {
 
   @ApiPropertyOptional({
     description: 'Date of the day',
-    example: '1404/09/26',
+    example: '1405/09/16',
   })
   @IsString({ message: 'Date must be a string' })
   @Matches(
