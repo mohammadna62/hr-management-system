@@ -4,10 +4,50 @@ import {
   IsNotEmpty,
   Matches,
   MinLength,
+  MaxLength,
+  IsOptional,
+  IsEmail,
 } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterDto {
+  @ApiProperty({
+    description: 'User first name',
+    example: 'Mohammad',
+    maxLength: 100,
+  })
+  @IsString({ message: 'First name must be a string' })
+  @IsNotEmpty({ message: 'First name is required' })
+  @MaxLength(100, {
+    message: 'First name cannot exceed 100 characters',
+  })
+  firstName: string;
+
+  @ApiProperty({
+    description: 'User last name',
+    example: 'Naghavi',
+    maxLength: 100,
+  })
+  @IsString({ message: 'Last name must be a string' })
+  @IsNotEmpty({ message: 'Last name is required' })
+  @MaxLength(100, {
+    message: 'Last name cannot exceed 100 characters',
+  })
+  lastName: string;
+
+  @ApiPropertyOptional({
+    description: 'User email address',
+    example: 'mohammad@example.com',
+    maxLength: 150,
+  })
+  @IsOptional()
+  @IsEmail({}, { message: 'Invalid email address' })
+  @MaxLength(150, {
+    message: 'Email cannot exceed 150 characters',
+  })
+  email?: string;
+
   @ApiProperty({
     description: 'User mobile number (Iranian mobile format)',
     example: '09121111111',
