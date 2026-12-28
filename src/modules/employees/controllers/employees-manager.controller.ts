@@ -1,12 +1,5 @@
-import {
-  Controller,
-  Get,
-} from '@nestjs/common';
-
-import {
-  ApiBearerAuth,
-  ApiTags,
-} from '@nestjs/swagger';
+import { Controller, Get } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { Role } from '../../../shared/enums/user-role.enum.js';
