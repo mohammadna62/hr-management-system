@@ -1,9 +1,15 @@
 async function loginRequest({ mobile, password }) {
-  const result = await apiRequest({
+  return apiRequest({
     url: '/auth/login',
     method: 'POST',
-    body: { mobile, password }
+    body: { mobile, password },
   });
+}
 
-  return result;
+async function registerRequest({ mobile, password }) {
+  return apiRequest({
+    url: '/auth/register',
+    method: 'POST',
+    body: { mobile, password },
+  });
 }

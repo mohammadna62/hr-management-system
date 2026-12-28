@@ -27,13 +27,7 @@ export class AuthController {
   @Public()
   @Post('register')
   async register(@Body() dto: RegisterDto) {
-    const user = await this.authService.register(
-      dto.mobile,
-      dto.password,
-      dto.role,
-    );
-
-    return user;
+    return this.authService.register(dto.mobile, dto.password);
   }
   @Public()
   @Post('login')

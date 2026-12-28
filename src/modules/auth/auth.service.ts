@@ -28,27 +28,29 @@ export class AuthService {
     return createHash('sha256').update(token).digest('hex');
   }
 
-  async register(mobile: string, password: string, role: Role = Role.EMPLOYEE) {
-    const alreadyExistMobile = await this.findUserByMobile(mobile);
+  async register(mobile: string, password: string) {
+  const alreadyExistMobile = await this.findUserByMobile(mobile);
 
-    if (alreadyExistMobile) {
-      throw new ConflictException('This mobile number is already registered');
-    }
-
-    const passwordHashed = await bcrypt.hash(password, 12);
-
-    const user = this.userRepository.create({
-      mobile,
-      password: passwordHashed,
-      role,
-    });
-
-    const savedUser = await this.userRepository.save(user);
-
-    const { password: hashedPassword, ...userWithoutPassword } = savedUser;
-
-    return userWithoutPassword;
+  if (alreadyExistMobile) {
+    throw new ConflictException(
+      'This mobile number is already registered',
+    );
   }
+
+  const passwordHashed = await bcrypt.hash(password, 12);
+
+  const user = this.userRepository.create({
+    mobile,
+    password: passwordHashed,
+    role: Role.EMPLOYEE,
+  });
+
+  const savedUser = await this.userRepository.save(user);
+
+  const { password: hashedPassword, ...userWithoutPassword } = savedUser;
+
+  return userWithoutPassword;
+}
 
   async validateUser(
     mobile: string,

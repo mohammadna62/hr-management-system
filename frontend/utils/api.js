@@ -1,14 +1,22 @@
 
-const API_BASE_URL = 'http://localhost:3000/api/v1'; // TODO: Move to environment variables
+const API_BASE_URL = 'http://localhost:3000/api/v1';
 
-async function apiRequest({ url, method = 'GET', body = null, auth = false }) {
+async function apiRequest({
+  url,
+  method = 'GET',
+  body = null,
+  auth = false,
+}) {
   const headers = {
     'Content-Type': 'application/json',
   };
 
   if (auth) {
     const token = localStorage.getItem('accessToken');
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
   }
 
   try {
@@ -98,7 +106,9 @@ function handleSessionExpired() {
     window.location.pathname.includes('/employee-panel/') ||
     window.location.pathname.includes('/manager-panel/');
 
-  window.location.replace(isPanelPage ? '../login.html' : './login.html');
+  window.location.replace(
+    isPanelPage ? '../login.html' : './login.html',
+  );
 }
 
 async function handleApiError(error) {
