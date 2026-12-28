@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Report</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    h1 { margin: 0; font-size: 25px; }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 19px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .form-group { margin-bottom: 15px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      max-width: 450px;
+      padding: 11px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 11px 22px;
+      font-size: 14px;
+      cursor: pointer;
+      color: white;
+    }
+
+    button:disabled {
+      background: #ccc !important;
+      cursor: not-allowed;
+    }
+
+    .btn-filter { background: #0d6efd; }
+    .btn-reset { background: #6c757d; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .summary-box {
+      background: #f7f8fa;
+      padding: 22px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .summary-box p {
+      margin: 0 0 12px;
+      color: #777;
+      font-size: 14px;
+    }
+
+    .summary-box strong { font-size: 27px; }
+
+    .table-wrapper { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    th, td {
+      padding: 13px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    th { background: #f7f8fa; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .completed {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .incomplete {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 25px;
+      color: #888;
+    }
+
+    @media (max-width: 650px) {
+      body { padding: 15px; }
+
+      .filter-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-actions {
+        flex-direction: column;
+      }
+
+      .filter-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <h1>Attendance Report</h1>
+    </header>
+
+    <section class="card">
+      <h2>Filter Attendance</h2>
+
+      <div class="filter-grid">
+
+        <div class="form-group">
+          <label for="start-date">Start Date</label>
+          <input type="date" id="start-date">
+        </div>
+
+        <div class="form-group">
+          <label for="end-date">End Date</label>
+          <input type="date" id="end-date">
+        </div>
+
+      </div>
+
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="btn-filter"
+          id="filter-button"
+          onclick="filterAttendance()">
+          Filter
+        </button>
+
+        <button
+          type="button"
+          class="btn-reset"
+          id="reset-button"
+          onclick="resetFilters()">
+          Reset
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Attendance Summary</h2>
+
+      <div class="summary-grid">
+
+        <div class="summary-box">
+          <p>Total Records</p>
+          <strong id="total-records">0</strong>
+        </div>
+
+        <div class="summary-box">
+          <p>Check-ins</p>
+          <strong id="total-check-ins">0</strong>
+        </div>
+
+        <div class="summary-box">
+          <p>Check-outs</p>
+          <strong id="total-check-outs">0</strong>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Attendance History</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+
+          <tbody id="attendance-table">
+            <tr>
+              <td colspan="6" class="empty-message">
+                Loading attendance records...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="../utils/api.js"></script>
+  <script src="../utils/toast.js"></script>
+  <script src="../utils/logout.js"></script>
+
+  <script>
+    const startDateInput = document.getElementById('start-date');
+    const endDateInput = document.getElementById('end-date');
+
+    const filterButton = document.getElementById('filter-button');
+    const resetButton = document.getElementById('reset-button');
+
+    const attendanceTable = document.getElementById('attendance-table');
+
+    const totalRecords = document.getElementById('total-records');
+    const totalCheckIns = document.getElementById('total-check-ins');
+    const totalCheckOuts = document.getElementById('total-check-outs');
+
+
+    function formatTime(dateString) {
+      if (!dateString) return '-';
+
+      return new Date(dateString).toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => {
+        const entities = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        };
+
+        return entities[char];
+      });
+    }
+
+
+    function updateSummary(records) {
+      totalRecords.textContent = records.length;
+
+      totalCheckIns.textContent = records.filter(
+        record => record.checkInTime
+      ).length;
+
+      totalCheckOuts.textContent = records.filter(
+        record => record.checkOutTime
+      ).length;
+    }
+
+
+    function renderTable(records) {
+      if (!records.length) {
+        attendanceTable.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-message">
+              No attendance records found.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      attendanceTable.innerHTML = records.map((record, index) => {
+        const isCompleted = Boolean(record.checkOutTime);
+
+        return `
+          <tr>
+            <td>${index + 1}</td>
+
+            <td>${escapeHTML(record.j_date || '-')}</td>
+
+            <td>${escapeHTML(formatTime(record.checkInTime))}</td>
+
+            <td>${escapeHTML(formatTime(record.checkOutTime))}</td>
+
+            <td>
+              <span class="status ${isCompleted ? 'completed' : 'incomplete'}">
+                ${isCompleted ? 'Completed' : 'Incomplete'}
+              </span>
+            </td>
+
+            <td>${escapeHTML(record.notes || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+
+    async function loadAttendance(startDate = '', endDate = '') {
+      filterButton.disabled = true;
+      resetButton.disabled = true;
+
+      attendanceTable.innerHTML = `
+        <tr>
+          <td colspan="6" class="empty-message">
+            Loading attendance records...
+          </td>
+        </tr>
+      `;
+
+      try {
+        let url = '/employee/attendance';
+        const params = [];
+
+        if (startDate) {
+          params.push(
+            `startTime=${encodeURIComponent(startDate)}`
+          );
+        }
+
+        if (endDate) {
+          params.push(
+            `endTime=${encodeURIComponent(endDate)}`
+          );
+        }
+
+        if (params.length > 0) {
+          url += `?${params.join('&')}`;
+        }
+
+        console.log('Attendance Report API URL:', url);
+
+        const result = await apiRequest({
+          url,
+          method: 'GET',
+          auth: true
+        });
+
+        if (!result?.success || !Array.isArray(result.data)) {
+          throw new Error('Invalid attendance API response');
+        }
+
+        const records = result.data;
+
+        updateSummary(records);
+        renderTable(records);
+
+      } catch (error) {
+        console.error('Attendance report failed:', error);
+
+        updateSummary([]);
+
+        attendanceTable.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-message">
+              Unable to load attendance records.
+            </td>
+          </tr>
+        `;
+
+        showToast('Unable to load attendance report', 'error');
+
+      } finally {
+        filterButton.disabled = false;
+        resetButton.disabled = false;
+      }
+    }
+
+
+    async function filterAttendance() {
+      const startDate = startDateInput.value;
+      const endDate = endDateInput.value;
+
+      if (!startDate && !endDate) {
+        showToast('Please select at least one date', 'error');
+        return;
+      }
+
+      if (startDate && endDate && startDate > endDate) {
+        showToast('Start date cannot be later than end date', 'error');
+        return;
+      }
+
+      await loadAttendance(startDate, endDate);
+    }
+
+
+    async function resetFilters() {
+      startDateInput.value = '';
+      endDateInput.value = '';
+
+      await loadAttendance();
+    }
+
+
+    async function initializePage() {
+      const isSessionValid = await checkSession();
+
+      if (!isSessionValid) {
+        return;
+      }
+
+      await loadAttendance();
+    }
+
+
+    initializePage();
+
+  </script>
+
+</body>
+</html>

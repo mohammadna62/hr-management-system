@@ -10,16 +10,13 @@ export class FilterAttendanceDto {
    */
   @ApiPropertyOptional({
     description: 'Start date',
-    example: '1405/10/01',
+    example: '2020/09/16',
   })
   @IsString({ message: 'Start date must be a valid string' })
-  @Matches(
-    /^(13|14)\d{2}\/(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])$/,
-    {
-      message:
-        'Invalid start date format. Expected format: yyyy/mm/dd (e.g. 1404/09/26)',
-    },
-  )
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, {
+    message:
+      'Invalid start date format. Expected format: yyyy-MM-dd (e.g. 2026-09-16)',
+  })
   @IsOptional()
   startTime?: string;
 
@@ -28,16 +25,13 @@ export class FilterAttendanceDto {
    */
   @ApiPropertyOptional({
     description: 'End date',
-    example: '1405/11/30',
+    example: '2020/10/16',
   })
   @IsString({ message: 'End date must be a valid string' })
-  @Matches(
-    /^(13|14)\d{2}\/(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])$/,
-    {
-      message:
-        'Invalid end date format. Expected format: yyyy/mm/dd (e.g. 1404/09/26)',
-    },
-  )
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, {
+    message:
+      'Invalid start date format. Expected format: yyyy-MM-dd (e.g. 2026-09-16)',
+  })
   @IsOptional()
   endTime?: string;
 }

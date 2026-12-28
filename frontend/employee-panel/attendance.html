@@ -7,9 +7,7 @@
   <title>Attendance</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -19,6 +17,11 @@
       color: #333;
     }
 
+    .container {
+      max-width: 1000px;
+      margin: auto;
+    }
+
     header {
       display: flex;
       justify-content: space-between;
@@ -26,22 +29,14 @@
       margin-bottom: 30px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 25px;
-    }
-
-    .container {
-      max-width: 1000px;
-      margin: auto;
-    }
+    h1 { margin: 0; font-size: 25px; }
 
     .card {
       background: white;
       padding: 25px;
       border-radius: 10px;
       margin-bottom: 25px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
     }
 
     .card h2 {
@@ -50,9 +45,7 @@
       font-size: 19px;
     }
 
-    .form-group {
-      margin-bottom: 20px;
-    }
+    .form-group { margin-bottom: 20px; }
 
     label {
       display: block;
@@ -60,8 +53,7 @@
       font-weight: bold;
     }
 
-    input,
-    textarea {
+    input, textarea {
       width: 100%;
       max-width: 500px;
       padding: 11px;
@@ -71,9 +63,7 @@
       font-family: Arial, sans-serif;
     }
 
-    textarea {
-      resize: vertical;
-    }
+    textarea { resize: vertical; }
 
     .date-description {
       color: #777;
@@ -99,9 +89,7 @@
       color: #777;
     }
 
-    .status-box strong {
-      font-size: 22px;
-    }
+    .status-box strong { font-size: 22px; }
 
     .status-text {
       display: block;
@@ -109,17 +97,9 @@
       font-size: 13px;
     }
 
-    .success {
-      color: #198754;
-    }
-
-    .warning {
-      color: #d97706;
-    }
-
-    .muted {
-      color: #777;
-    }
+    .success { color: #198754; }
+    .warning { color: #d97706; }
+    .muted { color: #777; }
 
     .actions {
       display: flex;
@@ -141,17 +121,10 @@
       cursor: not-allowed;
     }
 
-    .btn-start {
-      background: #198754;
-    }
+    .btn-start { background: #198754; }
+    .btn-stop { background: #dc3545; }
 
-    .btn-stop {
-      background: #dc3545;
-    }
-
-    .table-wrapper {
-      overflow-x: auto;
-    }
+    .table-wrapper { overflow-x: auto; }
 
     table {
       width: 100%;
@@ -165,9 +138,7 @@
       border-bottom: 1px solid #eee;
     }
 
-    th {
-      background: #f7f8fa;
-    }
+    th { background: #f7f8fa; }
 
     .empty-message {
       text-align: center;
@@ -176,45 +147,27 @@
     }
 
     @media (max-width: 600px) {
-      body {
-        padding: 15px;
-      }
-
-      .status-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .actions {
-        flex-direction: column;
-      }
-
-      .actions button {
-        width: 100%;
-      }
+      body { padding: 15px; }
+      .status-grid { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .actions button { width: 100%; }
     }
   </style>
 </head>
 
 <body>
-
   <div class="container">
 
     <header>
       <h1>Attendance</h1>
     </header>
 
-    <!-- Attendance Registration -->
     <section class="card">
-
       <h2>Attendance Registration</h2>
 
       <div class="form-group">
         <label for="attendance-date">Select Date</label>
-
-        <input
-          type="date"
-          id="attendance-date"
-        >
+        <input type="date" id="attendance-date">
 
         <p class="date-description">
           You can select today or any previous date.
@@ -222,7 +175,6 @@
       </div>
 
       <div class="status-grid">
-
         <div class="status-box">
           <p>Check In</p>
           <strong id="check-in-time">--:--</strong>
@@ -238,13 +190,10 @@
             Not registered
           </span>
         </div>
-
       </div>
 
-      <!-- Attendance Notes -->
       <div class="form-group">
         <label for="attendance-notes">Notes (Optional)</label>
-
         <textarea
           id="attendance-notes"
           rows="3"
@@ -253,13 +202,11 @@
       </div>
 
       <div class="actions">
-
         <button
           id="btn-in"
           class="btn-start"
           onclick="checkIn()"
-          disabled
-        >
+          disabled>
           Check In
         </button>
 
@@ -267,22 +214,16 @@
           id="btn-out"
           class="btn-stop"
           onclick="checkOut()"
-          disabled
-        >
+          disabled>
           Check Out
         </button>
-
       </div>
-
     </section>
 
-    <!-- Attendance History -->
     <section class="card">
-
       <h2>Attendance History</h2>
 
       <div class="table-wrapper">
-
         <table>
           <thead>
             <tr>
@@ -300,11 +241,8 @@
               </td>
             </tr>
           </tbody>
-
         </table>
-
       </div>
-
     </section>
 
   </div>
@@ -315,26 +253,19 @@
 
   <script>
     const dateInput = document.getElementById('attendance-date');
-
     const checkInTime = document.getElementById('check-in-time');
     const checkOutTime = document.getElementById('check-out-time');
-
     const checkInStatus = document.getElementById('check-in-status');
     const checkOutStatus = document.getElementById('check-out-status');
-
     const attendanceNotes = document.getElementById('attendance-notes');
-
     const btnIn = document.getElementById('btn-in');
     const btnOut = document.getElementById('btn-out');
-
     const attendanceTable = document.getElementById('attendance-table');
 
     let selectedAttendance = null;
 
-    // Get today's date in local Gregorian format
     function getTodayDate() {
       const today = new Date();
-
       const year = today.getFullYear();
       const month = String(today.getMonth() + 1).padStart(2, '0');
       const day = String(today.getDate()).padStart(2, '0');
@@ -342,34 +273,29 @@
       return `${year}-${month}-${day}`;
     }
 
-    // Convert Gregorian date to Jalali date
-    function toJalaliDate(dateValue) {
-      const date = new Date(dateValue + 'T12:00:00');
-
-      const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(date);
-
-      const year = parts.find(part => part.type === 'year').value;
-      const month = parts.find(part => part.type === 'month').value;
-      const day = parts.find(part => part.type === 'day').value;
-
-      return `${year}/${month}/${day}`;
-    }
-
-    // Format timestamp for display
     function formatTime(dateString) {
       if (!dateString) return '--:--';
 
-      return new Date(dateString).toLocaleTimeString('fa-IR', {
+      return new Date(dateString).toLocaleTimeString('en-GB', {
         hour: '2-digit',
         minute: '2-digit'
       });
     }
 
-    // Reset selected attendance information
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => {
+        const entities = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        };
+
+        return entities[char];
+      });
+    }
+
     function resetAttendance() {
       selectedAttendance = null;
 
@@ -386,7 +312,6 @@
       btnOut.disabled = true;
     }
 
-    // Load attendance for selected date
     async function loadAttendance() {
       resetAttendance();
 
@@ -394,21 +319,26 @@
 
       if (!selectedDate) return;
 
-      const jalaliDate = toJalaliDate(selectedDate);
-
       btnIn.disabled = true;
       btnOut.disabled = true;
 
+      attendanceTable.innerHTML = `
+        <tr>
+          <td colspan="4" class="empty-message">
+            Loading attendance records...
+          </td>
+        </tr>
+      `;
+
       try {
         const result = await apiRequest({
-          url: `/employee/attendance?startTime=${encodeURIComponent(jalaliDate)}&endTime=${encodeURIComponent(jalaliDate)}`,
+          url: `/employee/attendance?startTime=${encodeURIComponent(selectedDate)}&endTime=${encodeURIComponent(selectedDate)}`,
           method: 'GET',
           auth: true
         });
 
         if (!result?.success || !Array.isArray(result.data)) {
-          showToast('Unable to load attendance records', 'error');
-          return;
+          throw new Error('Invalid attendance response');
         }
 
         const records = result.data;
@@ -416,8 +346,13 @@
         if (records.length > 0) {
           selectedAttendance = records[0];
 
-          checkInTime.textContent = formatTime(selectedAttendance.checkInTime);
-          checkOutTime.textContent = formatTime(selectedAttendance.checkOutTime);
+          checkInTime.textContent = formatTime(
+            selectedAttendance.checkInTime
+          );
+
+          checkOutTime.textContent = formatTime(
+            selectedAttendance.checkOutTime
+          );
 
           checkInStatus.textContent = 'Registered';
           checkInStatus.className = 'status-text success';
@@ -435,7 +370,6 @@
             btnIn.disabled = true;
             btnOut.disabled = false;
           }
-
         } else {
           btnIn.disabled = false;
           btnOut.disabled = true;
@@ -445,10 +379,20 @@
 
       } catch (error) {
         console.error('Attendance loading failed:', error);
+
+        attendanceTable.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-message">
+              Unable to load attendance records.
+            </td>
+          </tr>
+        `;
+
+        btnIn.disabled = true;
+        btnOut.disabled = true;
       }
     }
 
-    // Render attendance table
     function renderTable(records) {
       if (!records.length) {
         attendanceTable.innerHTML = `
@@ -463,22 +407,22 @@
 
       attendanceTable.innerHTML = records.map(record => `
         <tr>
-          <td>${record.j_date || '-'}</td>
-          <td>${formatTime(record.checkInTime)}</td>
-          <td>${formatTime(record.checkOutTime)}</td>
-          <td>${record.notes || '-'}</td>
+          <td>${escapeHTML(record.j_date || '-')}</td>
+          <td>${escapeHTML(formatTime(record.checkInTime))}</td>
+          <td>${escapeHTML(formatTime(record.checkOutTime))}</td>
+          <td>${escapeHTML(record.notes || '-')}</td>
         </tr>
       `).join('');
     }
 
-    // Register check-in
     async function checkIn() {
-      if (!dateInput.value) {
+      const j_date = dateInput.value;
+
+      if (!j_date) {
         showToast('Please select a date', 'error');
         return;
       }
 
-      const jalaliDate = toJalaliDate(dateInput.value);
       const notes = attendanceNotes.value.trim();
 
       btnIn.disabled = true;
@@ -489,7 +433,7 @@
           method: 'POST',
           auth: true,
           body: {
-            j_date: jalaliDate,
+            j_date,
             notes: notes || undefined
           }
         });
@@ -505,9 +449,10 @@
       }
     }
 
-    // Register check-out
     async function checkOut() {
-      if (!dateInput.value) {
+      const j_date = dateInput.value;
+
+      if (!j_date) {
         showToast('Please select a date', 'error');
         return;
       }
@@ -517,7 +462,6 @@
         return;
       }
 
-      const jalaliDate = toJalaliDate(dateInput.value);
       const notes = attendanceNotes.value.trim();
 
       btnOut.disabled = true;
@@ -528,7 +472,7 @@
           method: 'POST',
           auth: true,
           body: {
-            j_date: jalaliDate,
+            j_date,
             notes: notes || undefined
           }
         });
@@ -544,13 +488,11 @@
       }
     }
 
-    // Reload attendance when selected date changes
     dateInput.addEventListener('change', () => {
       attendanceNotes.value = '';
       loadAttendance();
     });
 
-    // Initialize page
     async function initializePage() {
       const today = getTodayDate();
 
