@@ -1,3 +1,4 @@
+
 import {
   Column,
   CreateDateColumn,
@@ -6,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+
 import { User } from '../../auth/entities/user.entity.js';
 import type { Relation } from 'typeorm';
 
@@ -20,7 +22,7 @@ export class Attendance {
   @Column({ type: 'timestamp', nullable: true })
   checkInTime: Date | null;
 
-  @Column({ type: 'varchar', length: 10, nullable: false })
+  @Column({ type: 'date' })
   j_date: string;
 
   @Column({ type: 'timestamp', nullable: true })
