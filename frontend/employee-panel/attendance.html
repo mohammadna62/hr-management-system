@@ -2,288 +2,570 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8" />
-  <title>Attendance Management</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <link rel="stylesheet" href="../utils/app.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance</title>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      background: #f5f7fb;
-      color: #1f2937;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #333;
     }
 
     header {
-      padding: 20px 28px;
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    header h1 {
-      font-size: 18px;
-      margin: 0;
-    }
-
-    main {
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 20px;
-      border: 1px solid #e5e7eb;
-    }
-
-    /* ===== Time Tracker ===== */
-    .tracker {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      margin-bottom: 30px;
     }
 
-    .tracker-info {
-      font-size: 14px;
-      color: #6b7280;
+    h1 {
+      margin: 0;
+      font-size: 25px;
     }
 
-    .tracker-time {
-      font-size: 22px;
-      font-weight: bold;
-      letter-spacing: 1px;
+    .container {
+      max-width: 1000px;
+      margin: auto;
     }
 
-    .tracker-actions button {
-      border: none;
+    .card {
+      background: white;
+      padding: 25px;
       border-radius: 10px;
-      padding: 12px 26px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 19px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      max-width: 500px;
+      padding: 11px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: Arial, sans-serif;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .date-description {
+      color: #777;
+      font-size: 13px;
+      margin-top: 7px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .status-box {
+      background: #f7f8fa;
+      padding: 18px;
+      border-radius: 8px;
+    }
+
+    .status-box p {
+      margin: 0 0 10px;
+      color: #777;
+    }
+
+    .status-box strong {
+      font-size: 22px;
+    }
+
+    .status-text {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .success {
+      color: #198754;
+    }
+
+    .warning {
+      color: #d97706;
+    }
+
+    .muted {
+      color: #777;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 12px 25px;
       font-size: 14px;
       cursor: pointer;
-      color: #fff;
-    }
-
-    .btn-start {
-      background: #4f46e5;
-    }
-
-    .btn-stop {
-      background: #1f2937;
+      color: white;
     }
 
     button:disabled {
-      opacity: .5;
+      background: #ccc !important;
       cursor: not-allowed;
     }
 
-    /* ===== Table ===== */
+    .btn-start {
+      background: #198754;
+    }
+
+    .btn-stop {
+      background: #dc3545;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 16px;
-      font-size: 14px;
+      min-width: 550px;
     }
 
     th, td {
-      padding: 14px 12px;
-      border-bottom: 1px solid #e5e7eb;
-      text-align: right;
+      padding: 13px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
     }
 
     th {
-      background: #f9fafb;
-      color: #6b7280;
-      font-weight: 500;
+      background: #f7f8fa;
     }
 
-    .time {
-      font-weight: 600;
-    }
-
-    .absence {
-      color: #dc2626;
-      font-weight: 600;
-    }
-
-    .overtime {
-      color: #16a34a;
-      font-weight: 600;
-    }
-
-    .empty {
+    .empty-message {
       text-align: center;
-      color: #9ca3af;
-      padding: 24px;
+      padding: 25px;
+      color: #888;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 15px;
+      }
+
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions button {
+        width: 100%;
+      }
     }
   </style>
 </head>
 
 <body>
 
-<header>
-  <h1>Attendance Management</h1>
-</header>
+  <div class="container">
 
-<main>
+    <header>
+      <h1>Attendance</h1>
+    </header>
 
-  <!-- Time Tracker -->
-  <div class="card tracker">
-    <div>
-      <div class="tracker-info">Today's Attendance</div>
-      <div class="tracker-time" id="live-time">00:00:00</div>
-    </div>
+    <!-- Attendance Registration -->
+    <section class="card">
 
-    <div class="tracker-actions">
-      <button id="btn-in" class="btn-start" onclick="checkIn()">Check In</button>
-      <button id="btn-out" class="btn-stop" onclick="checkOut()">Check Out</button>
-    </div>
+      <h2>Attendance Registration</h2>
+
+      <div class="form-group">
+        <label for="attendance-date">Select Date</label>
+
+        <input
+          type="date"
+          id="attendance-date"
+        >
+
+        <p class="date-description">
+          You can select today or any previous date.
+        </p>
+      </div>
+
+      <div class="status-grid">
+
+        <div class="status-box">
+          <p>Check In</p>
+          <strong id="check-in-time">--:--</strong>
+          <span id="check-in-status" class="status-text muted">
+            Not registered
+          </span>
+        </div>
+
+        <div class="status-box">
+          <p>Check Out</p>
+          <strong id="check-out-time">--:--</strong>
+          <span id="check-out-status" class="status-text muted">
+            Not registered
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Attendance Notes -->
+      <div class="form-group">
+        <label for="attendance-notes">Notes (Optional)</label>
+
+        <textarea
+          id="attendance-notes"
+          rows="3"
+          placeholder="Enter your attendance notes..."
+        ></textarea>
+      </div>
+
+      <div class="actions">
+
+        <button
+          id="btn-in"
+          class="btn-start"
+          onclick="checkIn()"
+          disabled
+        >
+          Check In
+        </button>
+
+        <button
+          id="btn-out"
+          class="btn-stop"
+          onclick="checkOut()"
+          disabled
+        >
+          Check Out
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- Attendance History -->
+    <section class="card">
+
+      <h2>Attendance History</h2>
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+
+          <tbody id="attendance-table">
+            <tr>
+              <td colspan="4" class="empty-message">
+                Loading attendance records...
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
   </div>
 
-  <!-- Table -->
-  <div class="card">
-    <strong>Attendance History</strong>
+  <script src="../utils/api.js"></script>
+  <script src="../utils/toast.js"></script>
+  <script src="../utils/logout.js"></script>
 
-    <table>
-      <thead>
+  <script>
+    const dateInput = document.getElementById('attendance-date');
+
+    const checkInTime = document.getElementById('check-in-time');
+    const checkOutTime = document.getElementById('check-out-time');
+
+    const checkInStatus = document.getElementById('check-in-status');
+    const checkOutStatus = document.getElementById('check-out-status');
+
+    const attendanceNotes = document.getElementById('attendance-notes');
+
+    const btnIn = document.getElementById('btn-in');
+    const btnOut = document.getElementById('btn-out');
+
+    const attendanceTable = document.getElementById('attendance-table');
+
+    let selectedAttendance = null;
+
+    // Get today's date in local Gregorian format
+    function getTodayDate() {
+      const today = new Date();
+
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
+
+      return `${year}-${month}-${day}`;
+    }
+
+    // Convert Gregorian date to Jalali date
+    function toJalaliDate(dateValue) {
+      const date = new Date(dateValue + 'T12:00:00');
+
+      const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(date);
+
+      const year = parts.find(part => part.type === 'year').value;
+      const month = parts.find(part => part.type === 'month').value;
+      const day = parts.find(part => part.type === 'day').value;
+
+      return `${year}/${month}/${day}`;
+    }
+
+    // Format timestamp for display
+    function formatTime(dateString) {
+      if (!dateString) return '--:--';
+
+      return new Date(dateString).toLocaleTimeString('fa-IR', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Reset selected attendance information
+    function resetAttendance() {
+      selectedAttendance = null;
+
+      checkInTime.textContent = '--:--';
+      checkOutTime.textContent = '--:--';
+
+      checkInStatus.textContent = 'Not registered';
+      checkOutStatus.textContent = 'Not registered';
+
+      checkInStatus.className = 'status-text muted';
+      checkOutStatus.className = 'status-text muted';
+
+      btnIn.disabled = false;
+      btnOut.disabled = true;
+    }
+
+    // Load attendance for selected date
+    async function loadAttendance() {
+      resetAttendance();
+
+      const selectedDate = dateInput.value;
+
+      if (!selectedDate) return;
+
+      const jalaliDate = toJalaliDate(selectedDate);
+
+      btnIn.disabled = true;
+      btnOut.disabled = true;
+
+      try {
+        const result = await apiRequest({
+          url: `/employee/attendance?startTime=${encodeURIComponent(jalaliDate)}&endTime=${encodeURIComponent(jalaliDate)}`,
+          method: 'GET',
+          auth: true
+        });
+
+        if (!result?.success || !Array.isArray(result.data)) {
+          showToast('Unable to load attendance records', 'error');
+          return;
+        }
+
+        const records = result.data;
+
+        if (records.length > 0) {
+          selectedAttendance = records[0];
+
+          checkInTime.textContent = formatTime(selectedAttendance.checkInTime);
+          checkOutTime.textContent = formatTime(selectedAttendance.checkOutTime);
+
+          checkInStatus.textContent = 'Registered';
+          checkInStatus.className = 'status-text success';
+
+          if (selectedAttendance.checkOutTime) {
+            checkOutStatus.textContent = 'Registered';
+            checkOutStatus.className = 'status-text success';
+
+            btnIn.disabled = true;
+            btnOut.disabled = true;
+          } else {
+            checkOutStatus.textContent = 'Not registered';
+            checkOutStatus.className = 'status-text warning';
+
+            btnIn.disabled = true;
+            btnOut.disabled = false;
+          }
+
+        } else {
+          btnIn.disabled = false;
+          btnOut.disabled = true;
+        }
+
+        renderTable(records);
+
+      } catch (error) {
+        console.error('Attendance loading failed:', error);
+      }
+    }
+
+    // Render attendance table
+    function renderTable(records) {
+      if (!records.length) {
+        attendanceTable.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-message">
+              No attendance records found for this date.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      attendanceTable.innerHTML = records.map(record => `
         <tr>
-          <th>Date</th>
-          <th>Check In</th>
-          <th>Check Out</th>
-          <th>Absence</th>
-          <th>Overtime</th>
+          <td>${record.j_date || '-'}</td>
+          <td>${formatTime(record.checkInTime)}</td>
+          <td>${formatTime(record.checkOutTime)}</td>
+          <td>${record.notes || '-'}</td>
         </tr>
-      </thead>
-      <tbody id="attendance-table"></tbody>
-    </table>
-  </div>
-
-</main>
-<script src="../utils/api.js"></script>
-<script src="../utils/toast.js"></script>
-<script src="../utils/logout.js"></script>
-<script>
-  checkSession();
-</script>
-
-<script>
-  // ===== Guard =====
-  if (localStorage.getItem('role') !== 'employee') {
-    window.location.href = '../login.html';
-  }
-
-  // ===== Sample Data =====
-  let attendanceList = [
-    {
-      id: 1,
-      date: '1403/09/20',
-      checkIn: '08:30',
-      checkOut: '16:45',
-      absence: '00:30',
-      overtime: '00:15'
-    }
-  ];
-
-  function getTodayDate() {
-    return new Date().toLocaleDateString('fa-IR');
-  }
-
-  function getCurrentTime() {
-    return new Date().toLocaleTimeString('fa-IR', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  function getTodayRecord() {
-    return attendanceList.find(r => r.date === getTodayDate());
-  }
-
-  function renderTable() {
-    const tbody = document.getElementById('attendance-table');
-    tbody.innerHTML = '';
-
-    if (!attendanceList.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty">No records found</td></tr>`;
-      return;
+      `).join('');
     }
 
-    attendanceList.forEach(r => {
-      tbody.innerHTML += `
-        <tr>
-          <td>${r.date}</td>
-          <td class="time">${r.checkIn || '-'}</td>
-          <td class="time">${r.checkOut || '-'}</td>
-          <td class="absence">${r.absence}</td>
-          <td class="overtime">${r.overtime}</td>
-        </tr>
-      `;
-    });
-  }
+    // Register check-in
+    async function checkIn() {
+      if (!dateInput.value) {
+        showToast('Please select a date', 'error');
+        return;
+      }
 
-  function checkIn() {
-    const record = getTodayRecord();
+      const jalaliDate = toJalaliDate(dateInput.value);
+      const notes = attendanceNotes.value.trim();
 
-    if (record) {
-      showToast('Today\'s check-in has already been recorded', 'error');
-      return;
+      btnIn.disabled = true;
+
+      try {
+        await apiRequest({
+          url: '/employee/attendance/check-in',
+          method: 'POST',
+          auth: true,
+          body: {
+            j_date: jalaliDate,
+            notes: notes || undefined
+          }
+        });
+
+        showToast('Check-in registered successfully', 'success');
+
+        attendanceNotes.value = '';
+
+        await loadAttendance();
+
+      } catch (error) {
+        btnIn.disabled = false;
+      }
     }
 
-    attendanceList.unshift({
-      id: Date.now(),
-      date: getTodayDate(),
-      checkIn: getCurrentTime(),
-      checkOut: '',
-      absence: '00:00',
-      overtime: '00:00'
+    // Register check-out
+    async function checkOut() {
+      if (!dateInput.value) {
+        showToast('Please select a date', 'error');
+        return;
+      }
+
+      if (!selectedAttendance || selectedAttendance.checkOutTime) {
+        showToast('There is no open attendance record', 'error');
+        return;
+      }
+
+      const jalaliDate = toJalaliDate(dateInput.value);
+      const notes = attendanceNotes.value.trim();
+
+      btnOut.disabled = true;
+
+      try {
+        await apiRequest({
+          url: '/employee/attendance/check-out',
+          method: 'POST',
+          auth: true,
+          body: {
+            j_date: jalaliDate,
+            notes: notes || undefined
+          }
+        });
+
+        showToast('Check-out registered successfully', 'success');
+
+        attendanceNotes.value = '';
+
+        await loadAttendance();
+
+      } catch (error) {
+        btnOut.disabled = false;
+      }
+    }
+
+    // Reload attendance when selected date changes
+    dateInput.addEventListener('change', () => {
+      attendanceNotes.value = '';
+      loadAttendance();
     });
 
-    updateButtons();
-    renderTable();
-    showToast('Check-in recorded successfully', 'success');
-  }
+    // Initialize page
+    async function initializePage() {
+      const today = getTodayDate();
 
-  function checkOut() {
-    const record = getTodayRecord();
+      dateInput.max = today;
+      dateInput.value = today;
 
-    if (!record || !record.checkIn) {
-      showToast('Please check in first', 'error');
-      return;
+      const isSessionValid = await checkSession();
+
+      if (!isSessionValid) return;
+
+      await loadAttendance();
     }
 
-    if (record.checkOut) {
-      showToast('Check-out has already been recorded', 'error');
-      return;
-    }
-
-    record.checkOut = getCurrentTime();
-    record.absence = '00:30';   // Mock data
-    record.overtime = '00:45';  // Mock data
-
-    updateButtons();
-    renderTable();
-    showToast('Check-out recorded successfully', 'success');
-  }
-
-  function updateButtons() {
-    const record = getTodayRecord();
-    document.getElementById('btn-in').disabled = !!record;
-    document.getElementById('btn-out').disabled = !record || !!record.checkOut;
-  }
-
-  // Display timer
-  setInterval(() => {
-    document.getElementById('live-time').innerText =
-      new Date().toLocaleTimeString('fa-IR');
-  }, 1000);
-
-  updateButtons();
-  renderTable();
-</script>
+    initializePage();
+  </script>
 
 </body>
 </html>
