@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { AttendanceEmployeeService } from '../services/attendance-employee.service.js';
 import { Role } from '../../../shared/enums/user-role.enum.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
@@ -6,6 +6,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CheckInOutDto } from '../dto/check-in-out.dto.js';
 import { User } from '../../../common/decorators/user.decorator.js';
 import { Attendance } from '../entities/attendances.entity.js';
+import { FilterAttendanceDto } from '../dto/filter-attendance.dto.js';
 
 @ApiBearerAuth()
 @Roles(Role.EMPLOYEE)
@@ -30,5 +31,12 @@ export class AttendanceEmployeeController {
       dto.j_date,
       dto.notes,
     );
+  }
+  @Get()
+  async findMyAttendance(
+    @Query() filters: FilterAttendanceDto,
+    @User() user: { id: number },
+  ): Promise<Attendance[]> {
+    return await this.attendanceService.findMyAttendance(user.id, filters);
   }
 }
