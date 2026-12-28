@@ -3,9 +3,11 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link rel="stylesheet" href="../utils/app.css">
   <title>Payroll Management System</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -177,6 +179,8 @@
 
 <body>
 
+<div id="app-header"></div>
+
 <div class="container">
   <h1>💰 Payroll Management System</h1>
 
@@ -263,13 +267,15 @@
     </div>
   </div>
 </div>
+
 <script src="../utils/api.js"></script>
 <script src="../utils/toast.js"></script>
-<script src="../utils/logout.js"></script>
+<script src="../utils/auth.js"></script>
+<script src="../utils/header.js"></script>
+
 <script>
   checkSession();
-</script>
-<script>
+
   function openPayslip() {
     document.getElementById('modal').classList.add('active');
   }

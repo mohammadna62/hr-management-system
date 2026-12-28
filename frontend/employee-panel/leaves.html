@@ -15,22 +15,16 @@
       color: #1f2937;
     }
 
-    header {
-      padding: 20px 28px;
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-    }
-
     main {
       padding: 28px;
       display: flex;
       flex-direction: column;
       gap: 24px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 24px;
     }
 
     .card {
@@ -109,6 +103,10 @@
     }
 
     /* ===== Table ===== */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -135,16 +133,22 @@
     .pending { color: #f59e0b; }
     .approved { color: #16a34a; }
     .rejected { color: #dc2626; }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 16px;
+      }
+    }
   </style>
 </head>
 
 <body>
 
-<header>
-  <h1>Leave Management System</h1>
-</header>
+<div id="app-header"></div>
 
 <main>
+
+  <h1 class="page-title">Leave Management</h1>
 
   <!-- Leave Balance -->
   <div class="card">
@@ -202,7 +206,9 @@
     </div>
 
     <div class="actions">
-      <button class="btn-primary" onclick="submitLeave()">Submit Request</button>
+      <button class="btn-primary" onclick="submitLeave()">
+        Submit Request
+      </button>
     </div>
   </div>
 
@@ -210,31 +216,35 @@
   <div class="card">
     <strong>Leave Request History</strong>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>From</th>
-          <th>To</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="leave-table"></tbody>
-    </table>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="leave-table"></tbody>
+      </table>
+    </div>
   </div>
 
 </main>
+
 <script src="../utils/api.js"></script>
 <script src="../utils/toast.js"></script>
-<script src="../utils/logout.js"></script>
-<script>
-  checkSession();
-</script>
+<script src="../utils/auth.js"></script>
+<script src="../utils/header.js"></script>
+
 <script>
   // ===== Guard =====
   if (localStorage.getItem('role') !== 'employee') {
     window.location.href = '../login.html';
   }
+
+  checkSession();
 
   // Sample data
   let leaves = [

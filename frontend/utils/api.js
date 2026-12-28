@@ -1,6 +1,40 @@
 
 const API_BASE_URL = 'http://localhost:3000/api/v1';
 
+// Store authentication tokens and user profile
+function saveAuthData(data) {
+  if (!data) return;
+
+  if (data.accessToken) {
+    localStorage.setItem('accessToken', data.accessToken);
+  }
+
+  if (data.refreshToken) {
+    localStorage.setItem('refreshToken', data.refreshToken);
+  }
+
+  if (data.id !== undefined && data.id !== null) {
+    localStorage.setItem('userId', String(data.id));
+  }
+
+  if (data.firstName !== undefined) {
+    localStorage.setItem('firstName', data.firstName ?? '');
+  }
+
+  if (data.lastName !== undefined) {
+    localStorage.setItem('lastName', data.lastName ?? '');
+  }
+
+  if (data.email !== undefined) {
+    localStorage.setItem('email', data.email ?? '');
+  }
+
+  if (data.role) {
+    localStorage.setItem('role', data.role);
+  }
+}
+
+// Send API requests
 async function apiRequest({
   url,
   method = 'GET',
@@ -53,16 +87,42 @@ async function apiRequest({
     return result;
   } catch (err) {
     console.error('API Error:', err);
+
+    // Show a message when the server cannot be reached
+    if (err instanceof TypeError) {
+      showToast('Unable to connect to the server', 'error');
+    }
+
     throw err;
   }
 }
 
-// Check the session when an employee page loads
+// Determine the expected role based on the current panel
+function getExpectedRole() {
+  const path = window.location.pathname;
+
+  if (path.includes('/employee-panel/')) {
+    return 'employee';
+  }
+
+  if (path.includes('/manager-panel/')) {
+    return 'manager';
+  }
+
+  return null;
+}
+
+// Check and refresh the current session
 async function checkSession() {
   const refreshToken = localStorage.getItem('refreshToken');
   const role = localStorage.getItem('role');
+  const expectedRole = getExpectedRole();
 
-  if (!refreshToken || role !== 'employee') {
+  if (
+    !refreshToken ||
+    !['employee', 'manager'].includes(role) ||
+    (expectedRole && role !== expectedRole)
+  ) {
     handleSessionExpired();
     return false;
   }
@@ -79,8 +139,16 @@ async function checkSession() {
       result?.data?.accessToken &&
       result?.data?.refreshToken
     ) {
-      localStorage.setItem('accessToken', result.data.accessToken);
-      localStorage.setItem('refreshToken', result.data.refreshToken);
+      saveAuthData(result.data);
+
+      if (
+        expectedRole &&
+        result.data.role &&
+        result.data.role !== expectedRole
+      ) {
+        handleSessionExpired();
+        return false;
+      }
 
       return true;
     }
@@ -88,7 +156,6 @@ async function checkSession() {
     handleSessionExpired();
     return false;
   } catch (error) {
-    // A 401 response is already handled by apiRequest
     if (error?.statusCode !== 401) {
       console.error('Session check failed:', error);
     }
@@ -97,10 +164,15 @@ async function checkSession() {
   }
 }
 
+// Clear session data and redirect to login
 function handleSessionExpired() {
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('role');
+  localStorage.removeItem('userId');
+  localStorage.removeItem('firstName');
+  localStorage.removeItem('lastName');
+  localStorage.removeItem('email');
 
   const isPanelPage =
     window.location.pathname.includes('/employee-panel/') ||
@@ -111,13 +183,14 @@ function handleSessionExpired() {
   );
 }
 
+// Handle API errors
 async function handleApiError(error) {
   if (!error) {
     showToast('An unknown error occurred', 'error');
     return;
   }
 
-  // NestJS Validation Errors (array)
+  // NestJS Validation Errors
   if (Array.isArray(error.message)) {
     error.message.forEach((msg) => showToast(msg, 'error'));
     return;
@@ -140,9 +213,7 @@ async function handleApiError(error) {
           result?.data?.accessToken &&
           result?.data?.refreshToken
         ) {
-          localStorage.setItem('accessToken', result.data.accessToken);
-          localStorage.setItem('refreshToken', result.data.refreshToken);
-
+          saveAuthData(result.data);
           window.location.reload();
         } else {
           handleSessionExpired();
@@ -157,7 +228,7 @@ async function handleApiError(error) {
     return;
   }
 
-  // Bad Request with a single message
+  // Bad Request or other server messages
   if (typeof error.message === 'string') {
     showToast(error.message, 'error');
     return;

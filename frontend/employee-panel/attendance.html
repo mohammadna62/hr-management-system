@@ -22,14 +22,10 @@
       margin: auto;
     }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 30px;
+    .page-title {
+      margin: 0 0 30px;
+      font-size: 25px;
     }
-
-    h1 { margin: 0; font-size: 25px; }
 
     .card {
       background: white;
@@ -156,11 +152,12 @@
 </head>
 
 <body>
+
+  <div id="app-header"></div>
+
   <div class="container">
 
-    <header>
-      <h1>Attendance</h1>
-    </header>
+    <h1 class="page-title">Attendance</h1>
 
     <section class="card">
       <h2>Attendance Registration</h2>
@@ -249,7 +246,8 @@
 
   <script src="../utils/api.js"></script>
   <script src="../utils/toast.js"></script>
-  <script src="../utils/logout.js"></script>
+  <script src="../utils/auth.js"></script>
+  <script src="../utils/header.js"></script>
 
   <script>
     const dateInput = document.getElementById('attendance-date');

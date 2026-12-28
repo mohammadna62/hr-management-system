@@ -6,37 +6,22 @@
   <title>HR Dashboard</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="./utils/app.css">
+</head>
+
+<body>
+
+  <!-- Shared Header -->
+  <div id="app-header"></div>
+
+  <main>
+    <section class="dashboard" id="dashboard"></section>
+
+    <footer>
+      HR System • Vanilla JS Dashboard
+    </footer>
+  </main>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    header {
-      padding: 20px 28px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    header h1 {
-      font-size: 20px;
-      margin: 0;
-    }
-
-    .role-switch {
-      font-size: 14px;
-      color: var(--muted);
-    }
-
     main {
       padding: 32px;
     }
@@ -100,42 +85,45 @@
       color: var(--muted);
       text-align: center;
     }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 20px;
+      }
+    }
   </style>
-</head>
-<script src="./utils/logout.js"></script>
-<body>
-
-  <header>
-    <h1>Human Resources Dashboard</h1>
-    <div class="role-switch">
-      Active Role: <strong id="role">Manager</strong>
-    </div>
-  </header>
-
-  <main>
-    <section class="dashboard" id="dashboard"></section>
-    <footer>HR System • Vanilla JS Dashboard</footer>
-  </main>
 
   <script>
-    // Get the user role (will later be retrieved from JWT or API)
-    const role = localStorage.getItem('role'); // employee | manager
-    document.getElementById('role').innerText = role;
+    // Get authenticated user role
+    const role = localStorage.getItem('role');
 
+    // Dashboard modules based on user role
     const modules = {
       employee: [
         {
           title: 'Attendance Management',
           items: [
-            { label: 'Clock In / Clock Out', link: 'employee-panel/attendance.html' },
-            { label: 'Attendance Reports', link: 'employee-panel/attendance-report.html' },
+            {
+              label: 'Clock In / Clock Out',
+              link: 'employee-panel/attendance.html'
+            },
+            {
+              label: 'Attendance Reports',
+              link: 'employee-panel/attendance-report.html'
+            },
           ]
         },
         {
           title: 'Payroll Management',
           items: [
-            { label: 'Payslip', link: 'employee-panel/payroll.html' },
-            { label: 'Leave Requests', link: 'employee-panel/leaves.html' },
+            {
+              label: 'Payslip',
+              link: 'employee-panel/payroll.html'
+            },
+            {
+              label: 'Leave Requests',
+              link: 'employee-panel/leaves.html'
+            },
           ]
         }
       ],
@@ -144,45 +132,67 @@
         {
           title: 'Employee Management',
           items: [
-            { label: 'Employee Profiles', link: '/employee/profile' },
-            { label: 'Contracts', link: '/employee/documents' },
-            { label: 'Departments and Organizational Units', link: 'manager-panel/departments.html' }
+            {
+              label: 'Employee Profiles',
+              link: 'manager-panel/employees.html'
+            },
+            {
+              label: 'Departments and Organizational Units',
+              link: 'manager-panel/departments.html'
+            }
           ]
         },
         {
           title: 'Attendance Management',
           items: [
-            { label: 'Overview Report', link: '/manager/attendance' }
+            {
+              label: 'Overview Report',
+              link: 'manager-panel/attendance.html'
+            }
           ]
         }
       ]
     };
 
+    // Validate user role
     const dashboard = document.getElementById('dashboard');
 
-    modules[role].forEach(module => {
-      const card = document.createElement('div');
-      card.className = 'module';
+    if (!role || !modules[role]) {
+      localStorage.clear();
+      window.location.replace('./login.html');
+    } else {
+      // Render dashboard modules
+      modules[role].forEach(module => {
+        const card = document.createElement('div');
+        card.className = 'module';
 
-      const title = document.createElement('div');
-      title.className = 'module-title';
-      title.innerText = module.title;
+        const title = document.createElement('div');
+        title.className = 'module-title';
+        title.innerText = module.title;
 
-      const sub = document.createElement('div');
-      sub.className = 'submodules';
+        const sub = document.createElement('div');
+        sub.className = 'submodules';
 
-      module.items.forEach(item => {
-        const a = document.createElement('a');
-        a.className = 'submodule';
-        a.href = item.link;
-        a.innerText = item.label;
-        sub.appendChild(a);
+        module.items.forEach(item => {
+          const a = document.createElement('a');
+          a.className = 'submodule';
+          a.href = item.link;
+          a.innerText = item.label;
+
+          sub.appendChild(a);
+        });
+
+        card.appendChild(title);
+        card.appendChild(sub);
+
+        dashboard.appendChild(card);
       });
-
-      card.appendChild(title);
-      card.appendChild(sub);
-      dashboard.appendChild(card);
-    });
+    }
   </script>
+
+  <!-- Shared Header Script -->
+  <script src="./utils/api.js"></script>
+  <script src="./utils/header.js"></script>
+
 </body>
 </html>

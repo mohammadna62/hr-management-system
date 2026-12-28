@@ -6,26 +6,13 @@
   <title>Department Management</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="../utils/app.css">
+
   <style>
     body {
       margin: 0;
       font-family: Shabnam, sans-serif;
       background: #f5f7fb;
       color: #1f2937;
-    }
-
-    header {
-      padding: 20px 28px;
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    header h1 {
-      font-size: 18px;
-      margin: 0;
     }
 
     main {
@@ -106,6 +93,7 @@
     }
 
     input, textarea {
+      box-sizing: border-box;
       width: 100%;
       margin-top: 6px;
       padding: 10px;
@@ -122,11 +110,10 @@
     }
   </style>
 </head>
+
 <body>
 
-<header>
-  <h1>Department Management</h1>
-</header>
+<div id="app-header"></div>
 
 <main>
   <div class="card">
@@ -152,32 +139,31 @@
 <div class="modal-overlay" id="modal">
   <div class="modal">
     <div style="margin: 10px;">
-        <h2 id="modal-title">Add Department</h2>
+      <h2 id="modal-title">Add Department</h2>
 
-    <label>Department Name</label>
-    <input id="dept-name" />
+      <label>Department Name</label>
+      <input id="dept-name" />
 
-    <label>Description</label>
-    <textarea id="dept-desc" rows="3"></textarea>
+      <label>Description</label>
+      <textarea id="dept-desc" rows="3"></textarea>
 
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn-primary" onclick="saveDepartment()">Save</button>
-    </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveDepartment()">Save</button>
+      </div>
     </div>
   </div>
 </div>
 
-</body>
 <script src="../utils/api.js"></script>
 <script src="../utils/toast.js"></script>
 <script src="../utils/auth.js"></script>
-<script src="../utils/logout.js"></script>
+<script src="../utils/header.js"></script>
 
 <script>
   // ================= Manager Role Guard =================
   if (localStorage.getItem('role') !== 'manager') {
-   window.location.href = '../login.html';
+    window.location.href = '../login.html';
   }
 
   let departments = [];
@@ -253,7 +239,6 @@
 
     try {
       if (editingId) {
-        // UPDATE (PATCH)
         await apiRequest({
           url: `/manager/departments/${editingId}`,
           method: 'PATCH',
@@ -263,7 +248,6 @@
 
         showToast('Department updated successfully', 'success');
       } else {
-        // CREATE (POST)
         await apiRequest({
           url: '/manager/departments',
           method: 'POST',
@@ -317,4 +301,5 @@
   fetchDepartments();
 </script>
 
+</body>
 </html>
