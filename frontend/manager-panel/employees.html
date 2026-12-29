@@ -95,7 +95,17 @@
       color: #374151;
     }
 
-    .btn:hover {
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn:hover:not(:disabled) {
       opacity: 0.9;
     }
 
@@ -504,10 +514,63 @@
               >
                 Edit
               </button>
+
+              <button
+                type="button"
+                class="btn btn-danger"
+                onclick="deleteEmployee(${employee.id}, this)"
+              >
+                Delete
+              </button>
             </div>
           </td>
         </tr>
       `).join('');
+    }
+
+    async function deleteEmployee(id, button) {
+      const employee = employees.find((item) => item.id === id);
+
+      if (!employee) return;
+
+      const fullName = [
+        employee.firstName,
+        employee.lastName
+      ].filter(Boolean).join(' ');
+
+      const confirmed = window.confirm(
+        `Are you sure you want to permanently delete ${fullName || `Employee #${id}`}?`
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+      button.textContent = 'Deleting...';
+
+      try {
+        await apiRequest({
+          url: `/manager/employees/${id}`,
+          method: 'DELETE',
+          auth: true
+        });
+
+        employees = employees.filter((item) => item.id !== id);
+
+        renderEmployees();
+
+        showToast('Employee deleted successfully.', 'success');
+
+      } catch (error) {
+        console.error(error);
+
+        button.disabled = false;
+        button.textContent = 'Delete';
+
+        showToast(
+          error.message || 'Failed to delete employee.',
+          'error'
+        );
+      }
     }
 
     async function showEmployeeDetails(id) {
