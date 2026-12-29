@@ -1,16 +1,15 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Patch,
-} from '@nestjs/common';
 
 import {
-  ApiBearerAuth,
-  ApiTags,
-} from '@nestjs/swagger';
+  Controller,
+  Get,
+  Patch,
+  Delete,
+  Param,
+  Body,
+  ParseIntPipe,
+} from '@nestjs/common';
+
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { Role } from '../../../shared/enums/user-role.enum.js';
@@ -44,9 +43,13 @@ export class EmployeesManagerController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateEmployeeProfileDto,
   ) {
-    return await this.employeesManagerService.updateEmployee(
-      id,
-      dto,
-    );
+    return await this.employeesManagerService.updateEmployee(id, dto);
+  }
+
+  @Delete(':id')
+  async deleteEmployee(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return await this.employeesManagerService.deleteEmployee(id);
   }
 }
