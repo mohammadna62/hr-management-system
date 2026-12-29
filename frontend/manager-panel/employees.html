@@ -1,0 +1,683 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Management</title>
+
+  <link rel="stylesheet" href="../utils/app.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+
+    .page-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 20px;
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 400px;
+      padding: 11px 13px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #4f46e5;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: #4f46e5;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 13px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f9fafb;
+      color: #374151;
+      font-weight: 700;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 7px;
+    }
+
+    .loading,
+    .empty-state {
+      text-align: center;
+      padding: 25px;
+      color: #6b7280;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.45);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 25px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 24px;
+      cursor: pointer;
+      color: #6b7280;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 17px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: #4f46e5;
+    }
+
+    .form-group small {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .details-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .detail-item {
+      padding: 13px;
+      background: #f9fafb;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-item strong {
+      display: block;
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 7px;
+    }
+
+    .detail-item span {
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 15px;
+      }
+
+      .details-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="app-header"></div>
+
+  <main class="page-container">
+
+    <div class="page-header">
+      <h1>Employee Management</h1>
+    </div>
+
+    <section class="card">
+      <h2>Employee List</h2>
+
+      <div class="toolbar">
+        <input
+          type="search"
+          id="employee-search"
+          class="search-input"
+          placeholder="Search by name, mobile, or email..."
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Mobile</th>
+              <th>Email</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="employees-table-body">
+            <tr>
+              <td colspan="6" class="loading">Loading employees...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit Employee Modal -->
+  <div class="modal" id="edit-modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h2 id="edit-modal-title">Edit Employee</h2>
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closeEditModal()"
+        >&times;</button>
+      </div>
+
+      <form id="edit-employee-form">
+
+        <div class="form-group">
+          <label for="edit-first-name">First Name</label>
+          <input
+            type="text"
+            id="edit-first-name"
+            maxlength="100"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="edit-last-name">Last Name</label>
+          <input
+            type="text"
+            id="edit-last-name"
+            maxlength="100"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="edit-email">Email</label>
+          <input
+            type="email"
+            id="edit-email"
+            maxlength="150"
+          >
+          <small>Leave empty to remove the email address.</small>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            onclick="closeEditModal()"
+          >
+            Cancel
+          </button>
+
+          <button type="submit" class="btn btn-primary">
+            Save Changes
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Employee Details Modal -->
+  <div class="modal" id="details-modal">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h2>Employee Details</h2>
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closeDetailsModal()"
+        >&times;</button>
+      </div>
+
+      <div id="employee-details-content"></div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          onclick="closeDetailsModal()"
+        >
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="../utils/api.js"></script>
+  <script src="../utils/toast.js"></script>
+  <script src="../utils/auth.js"></script>
+  <script src="../utils/header.js"></script>
+
+  <script>
+    let employees = [];
+    let editingEmployeeId = null;
+
+    // Manager access only
+    if (localStorage.getItem('role') !== 'manager') {
+      window.location.href = '../login.html';
+    }
+
+    checkSession();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadEmployees();
+    });
+
+    document.getElementById('employee-search')
+      .addEventListener('input', renderEmployees);
+
+    async function loadEmployees() {
+      const tableBody = document.getElementById('employees-table-body');
+
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="6" class="loading">Loading employees...</td>
+        </tr>
+      `;
+
+      try {
+        const result = await apiRequest({
+          url: '/manager/employees',
+          method: 'GET',
+          auth: true
+        });
+
+        employees = Array.isArray(result.data) ? result.data : [];
+
+        renderEmployees();
+
+      } catch (error) {
+        console.error(error);
+
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              Failed to load employees.
+            </td>
+          </tr>
+        `;
+
+        showToast('Failed to load employees.', 'error');
+      }
+    }
+
+    function renderEmployees() {
+      const tableBody = document.getElementById('employees-table-body');
+      const searchTerm = document
+        .getElementById('employee-search')
+        .value
+        .trim()
+        .toLowerCase();
+
+      const filteredEmployees = employees.filter((employee) => {
+        const searchableText = [
+          employee.firstName,
+          employee.lastName,
+          employee.mobile,
+          employee.email
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+
+        return searchableText.includes(searchTerm);
+      });
+
+      if (!filteredEmployees.length) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              No employees found.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = filteredEmployees.map((employee) => `
+        <tr>
+          <td>${employee.id}</td>
+          <td>${escapeHtml(employee.firstName || '-')}</td>
+          <td>${escapeHtml(employee.lastName || '-')}</td>
+          <td>${escapeHtml(employee.mobile || '-')}</td>
+          <td>${escapeHtml(employee.email || '-')}</td>
+          <td>
+            <div class="action-buttons">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="showEmployeeDetails(${employee.id})"
+              >
+                Details
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-primary"
+                onclick="openEditModal(${employee.id})"
+              >
+                Edit
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function showEmployeeDetails(id) {
+      const modal = document.getElementById('details-modal');
+      const content = document.getElementById('employee-details-content');
+
+      modal.style.display = 'flex';
+      content.innerHTML = '<div class="loading">Loading employee details...</div>';
+
+      try {
+        const result = await apiRequest({
+          url: `/manager/employees/${id}`,
+          method: 'GET',
+          auth: true
+        });
+
+        const employee = result.data;
+
+        content.innerHTML = `
+          <div class="details-list">
+
+            <div class="detail-item">
+              <strong>Employee ID</strong>
+              <span>${employee.id}</span>
+            </div>
+
+            <div class="detail-item">
+              <strong>Role</strong>
+              <span>${escapeHtml(employee.role || '-')}</span>
+            </div>
+
+            <div class="detail-item">
+              <strong>First Name</strong>
+              <span>${escapeHtml(employee.firstName || '-')}</span>
+            </div>
+
+            <div class="detail-item">
+              <strong>Last Name</strong>
+              <span>${escapeHtml(employee.lastName || '-')}</span>
+            </div>
+
+            <div class="detail-item">
+              <strong>Mobile</strong>
+              <span>${escapeHtml(employee.mobile || '-')}</span>
+            </div>
+
+            <div class="detail-item">
+              <strong>Email</strong>
+              <span>${escapeHtml(employee.email || '-')}</span>
+            </div>
+
+          </div>
+        `;
+
+      } catch (error) {
+        console.error(error);
+
+        content.innerHTML = `
+          <div class="empty-state">
+            Failed to load employee details.
+          </div>
+        `;
+      }
+    }
+
+    async function openEditModal(id) {
+      try {
+        const result = await apiRequest({
+          url: `/manager/employees/${id}`,
+          method: 'GET',
+          auth: true
+        });
+
+        const employee = result.data;
+
+        editingEmployeeId = id;
+
+        document.getElementById('edit-modal-title').textContent =
+          `Edit Employee #${id}`;
+
+        document.getElementById('edit-first-name').value =
+          employee.firstName || '';
+
+        document.getElementById('edit-last-name').value =
+          employee.lastName || '';
+
+        document.getElementById('edit-email').value =
+          employee.email || '';
+
+        document.getElementById('edit-modal').style.display = 'flex';
+
+      } catch (error) {
+        console.error(error);
+        showToast('Failed to load employee information.', 'error');
+      }
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').style.display = 'none';
+      editingEmployeeId = null;
+    }
+
+    function closeDetailsModal() {
+      document.getElementById('details-modal').style.display = 'none';
+    }
+
+    document.getElementById('edit-employee-form')
+      .addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (!editingEmployeeId) return;
+
+        const firstName = document
+          .getElementById('edit-first-name')
+          .value
+          .trim();
+
+        const lastName = document
+          .getElementById('edit-last-name')
+          .value
+          .trim();
+
+        const emailValue = document
+          .getElementById('edit-email')
+          .value
+          .trim();
+
+        if (!firstName || !lastName) {
+          showToast('First name and last name are required.', 'error');
+          return;
+        }
+
+        const body = {
+          firstName,
+          lastName,
+          email: emailValue || null
+        };
+
+        try {
+          await apiRequest({
+            url: `/manager/employees/${editingEmployeeId}`,
+            method: 'PATCH',
+            auth: true,
+            body
+          });
+
+          showToast('Employee updated successfully.', 'success');
+
+          closeEditModal();
+          await loadEmployees();
+
+        } catch (error) {
+          console.error(error);
+
+          showToast(
+            error.message || 'Failed to update employee.',
+            'error'
+          );
+        }
+      });
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+
+</body>
+</html>
