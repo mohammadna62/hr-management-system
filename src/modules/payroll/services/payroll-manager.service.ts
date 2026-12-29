@@ -85,4 +85,17 @@ export class PayrollManagerService {
       .addOrderBy('payrolls.createdAt', 'DESC')
       .getMany();
   }
+  async findOne(id: number) {
+    const payroll = await this.payrollRepo.findOne({
+      where: { id },
+      relations: { user: true },
+    });
+    if (!payroll) throw new NotFoundException('Payroll not found');
+
+    return payroll;
+  }
+  async remove(id: number) {
+    const payroll = await this.findOne(id);
+    await this.payrollRepo.remove(payroll);
+  }
 }
