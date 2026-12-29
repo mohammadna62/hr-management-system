@@ -8,6 +8,8 @@ import { Payroll } from '../entities/payroll.entity.js';
 import { Repository } from 'typeorm';
 import { User } from '../../auth/entities/user.entity.js';
 import { CreatePayrollDto } from '../dto/create-payroll.dto.js';
+import { FilterPayrollDto } from '../dto/filter-payroll.dto.js';
+import { PayrollStatus } from '../enums/payroll-status.enum.js';
 
 @Injectable()
 export class PayrollManagerService {
@@ -36,6 +38,11 @@ export class PayrollManagerService {
     const deduction = dto.deductions || 0;
     const totalAmount = dto.baseSalary + bonuses - deduction;
 
+    let paymentDate;
+    if (dto.status) {
+      if (dto.status == PayrollStatus.PAID) paymentDate = new Date();
+    }
+
     const payroll = this.payrollRepo.create({
       user,
       salaryPeriod: dto.salaryPeriod,
@@ -43,9 +50,39 @@ export class PayrollManagerService {
       bonuses,
       deduction,
       totalAmount,
-      notes:dto.notes || null
+      paymentDate: paymentDate || null,
+      status: dto.status || PayrollStatus.PENDING,
+      notes: dto.notes || null,
     });
 
     return this.payrollRepo.save(payroll);
+  }
+  async findAll(filters: FilterPayrollDto) {
+    const queryBuilder = this.payrollRepo
+      .createQueryBuilder('payrolls')
+      .leftJoinAndSelect('payrolls.user', 'users');
+
+    if (filters.userId) {
+      queryBuilder.andWhere('payrolls.userId = :userId', {
+        userId: filters.userId,
+      });
+    }
+
+    if (filters.salaryPeriod) {
+      queryBuilder.andWhere('payrolls.salaryPeriod = :salaryPeriod', {
+        salaryPeriod: filters.salaryPeriod,
+      });
+    }
+
+    if (filters.status) {
+      queryBuilder.andWhere('payrolls.status = :status', {
+        status: filters.status,
+      });
+    }
+
+    return await queryBuilder
+      .orderBy('payrolls.salaryPeriod', 'DESC')
+      .addOrderBy('payrolls.createdAt', 'DESC')
+      .getMany();
   }
 }
