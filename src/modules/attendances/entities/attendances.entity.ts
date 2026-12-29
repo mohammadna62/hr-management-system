@@ -28,7 +28,7 @@ export class Attendance {
   @Column({ type: 'timestamp', nullable: true })
   checkOutTime: Date | null;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'varchar', length:250,nullable: true })
   notes: string | null;
 
   @ManyToOne(() => User, { nullable: true })
