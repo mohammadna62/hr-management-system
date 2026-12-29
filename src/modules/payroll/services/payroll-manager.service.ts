@@ -10,6 +10,7 @@ import { User } from '../../auth/entities/user.entity.js';
 import { CreatePayrollDto } from '../dto/create-payroll.dto.js';
 import { FilterPayrollDto } from '../dto/filter-payroll.dto.js';
 import { PayrollStatus } from '../enums/payroll-status.enum.js';
+import { UpdatePayrollDto } from '../dto/update-payroll.dto.js';
 
 @Injectable()
 export class PayrollManagerService {
@@ -84,6 +85,26 @@ export class PayrollManagerService {
       .orderBy('payrolls.salaryPeriod', 'DESC')
       .addOrderBy('payrolls.createdAt', 'DESC')
       .getMany();
+  }
+  async update(id: number, dto: UpdatePayrollDto) {
+    const payroll = await this.findOne(id);
+
+    this.payrollRepo.merge(payroll, {
+      salaryPeriod: dto.salaryPeriod,
+      baseSalary: dto.baseSalary,
+      bonuses: dto.bonuses,
+      deduction: dto.deductions,
+      status: dto.status,
+    });
+
+    if (dto.status === PayrollStatus.PAID && !payroll.paymentDate) {
+      payroll.paymentDate = new Date();
+    }
+
+    payroll.totalAmount =
+      payroll.baseSalary + payroll.bonuses - payroll.deduction;
+
+    return await this.payrollRepo.save(payroll);
   }
   async findOne(id: number) {
     const payroll = await this.payrollRepo.findOne({
