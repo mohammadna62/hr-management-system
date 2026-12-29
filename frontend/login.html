@@ -146,6 +146,25 @@
       </div>
 
       <form id="authForm">
+        <!-- Registration Fields -->
+        <div id="registrationFields" hidden>
+          <label for="firstName">First Name</label>
+          <input
+            type="text"
+            id="firstName"
+            maxlength="100"
+            autocomplete="given-name"
+          />
+
+          <label for="lastName">Last Name</label>
+          <input
+            type="text"
+            id="lastName"
+            maxlength="100"
+            autocomplete="family-name"
+          />
+        </div>
+
         <label for="mobile">Mobile Number</label>
         <input
           type="text"
@@ -174,7 +193,7 @@
         </div>
 
         <button type="submit" class="submit-btn" id="submitBtn">
-           Login
+          Login
         </button>
       </form>
 
@@ -201,11 +220,18 @@
       const loginTab = document.getElementById('loginTab');
       const registerTab = document.getElementById('registerTab');
       const rolesContainer = document.getElementById('roles');
+
+      const registrationFields = document.getElementById(
+        'registrationFields',
+      );
+
       const confirmPasswordGroup = document.getElementById(
         'confirmPasswordGroup',
       );
+
       const confirmPasswordInput =
         document.getElementById('confirmPassword');
+
       const submitBtn = document.getElementById('submitBtn');
 
       // Role selection
@@ -230,7 +256,12 @@
         registerTab.classList.toggle('active', !isLogin);
 
         rolesContainer.hidden = !isLogin;
+        registrationFields.hidden = isLogin;
         confirmPasswordGroup.hidden = isLogin;
+
+        document.getElementById('firstName').required = !isLogin;
+        document.getElementById('lastName').required = !isLogin;
+
         confirmPasswordInput.required = !isLogin;
 
         submitBtn.textContent = isLogin ? 'Sign In' : 'Register';
@@ -281,7 +312,22 @@
         }
 
         if (currentMode === 'register') {
+          const firstName = document.getElementById('firstName').value.trim();
+          const lastName = document.getElementById('lastName').value.trim();
           const confirmPassword = confirmPasswordInput.value;
+
+          if (!firstName || !lastName) {
+            showToast('First name and last name are required', 'error');
+            return;
+          }
+
+          if (firstName.length > 100 || lastName.length > 100) {
+            showToast(
+              'First name and last name cannot exceed 100 characters',
+              'error',
+            );
+            return;
+          }
 
           if (password !== confirmPassword) {
             showToast('Passwords do not match', 'error');
@@ -296,6 +342,8 @@
 
       // Register
       async function register() {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
         const mobile = document.getElementById('mobile').value.trim();
         const password = document.getElementById('password').value;
 
@@ -303,6 +351,8 @@
 
         try {
           const result = await registerRequest({
+            firstName,
+            lastName,
             mobile,
             password,
           });
@@ -313,7 +363,11 @@
             switchMode('login');
 
             document.getElementById('password').value = '';
+            document.getElementById('firstName').value = '';
+            document.getElementById('lastName').value = '';
+
             confirmPasswordInput.value = '';
+
             document.getElementById('password').focus();
           } else {
             showToast('Registration failed', 'error');
