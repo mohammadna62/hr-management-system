@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Attendance Report</title>
 
+  <link rel="stylesheet" href="../utils/app.css">
+
   <style>
     * { box-sizing: border-box; }
 
@@ -280,7 +282,6 @@
     const totalCheckIns = document.getElementById('total-check-ins');
     const totalCheckOuts = document.getElementById('total-check-outs');
 
-
     function formatTime(dateString) {
       if (!dateString) return '-';
 
@@ -289,7 +290,6 @@
         minute: '2-digit'
       });
     }
-
 
     function escapeHTML(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => {
@@ -305,7 +305,6 @@
       });
     }
 
-
     function updateSummary(records) {
       totalRecords.textContent = records.length;
 
@@ -317,7 +316,6 @@
         record => record.checkOutTime
       ).length;
     }
-
 
     function renderTable(records) {
       if (!records.length) {
@@ -337,25 +335,19 @@
         return `
           <tr>
             <td>${index + 1}</td>
-
             <td>${escapeHTML(record.j_date || '-')}</td>
-
             <td>${escapeHTML(formatTime(record.checkInTime))}</td>
-
             <td>${escapeHTML(formatTime(record.checkOutTime))}</td>
-
             <td>
               <span class="status ${isCompleted ? 'completed' : 'incomplete'}">
                 ${isCompleted ? 'Completed' : 'Incomplete'}
               </span>
             </td>
-
             <td>${escapeHTML(record.notes || '-')}</td>
           </tr>
         `;
       }).join('');
     }
-
 
     async function loadAttendance(startDate = '', endDate = '') {
       filterButton.disabled = true;
@@ -374,15 +366,11 @@
         const params = [];
 
         if (startDate) {
-          params.push(
-            `startTime=${encodeURIComponent(startDate)}`
-          );
+          params.push(`startTime=${encodeURIComponent(startDate)}`);
         }
 
         if (endDate) {
-          params.push(
-            `endTime=${encodeURIComponent(endDate)}`
-          );
+          params.push(`endTime=${encodeURIComponent(endDate)}`);
         }
 
         if (params.length > 0) {
@@ -427,7 +415,6 @@
       }
     }
 
-
     async function filterAttendance() {
       const startDate = startDateInput.value;
       const endDate = endDateInput.value;
@@ -445,14 +432,12 @@
       await loadAttendance(startDate, endDate);
     }
 
-
     async function resetFilters() {
       startDateInput.value = '';
       endDateInput.value = '';
 
       await loadAttendance();
     }
-
 
     async function initializePage() {
       const isSessionValid = await checkSession();
@@ -464,9 +449,7 @@
       await loadAttendance();
     }
 
-
     initializePage();
-
   </script>
 
 </body>

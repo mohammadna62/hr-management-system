@@ -1,3 +1,4 @@
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
@@ -10,14 +11,15 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
   const port = configService.get('PORT', 3001);
   const appName = configService.get('APP_NAME', 3001);
+
   //* Set Global Api Prefix
   app.setGlobalPrefix('api/v1');
 
   //* Enable Cores
   app.enableCors({
-     origin: true,
-    credentials: true
-  })
+    origin: true,
+    credentials: true,
+  });
 
   //* Enable Validation Global
   app.useGlobalPipes(
@@ -27,9 +29,11 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  //* Enable Response Transportation  Interceptor
+
+  //* Enable Response Transportation Interceptor
   app.useGlobalInterceptors(new TransformResponseInterceptor());
-  // @Manager swagger
+
+  // @Manager Swagger
   const managerConfig = new DocumentBuilder()
     .setTitle('HR Management API')
     .setDescription(
@@ -43,6 +47,7 @@ async function bootstrap() {
     include: [AppModule],
     deepScanRoutes: true,
   });
+
   if (managerDocument.paths) {
     Object.keys(managerDocument.paths).forEach((path) => {
       if (
@@ -54,9 +59,10 @@ async function bootstrap() {
       }
     });
   }
+
   SwaggerModule.setup('api/v1/manager/docs', app, managerDocument);
 
-  //* @Employee Swagger
+  //* Employee Swagger
   const employeeConfig = new DocumentBuilder()
     .setTitle('HR API - Employee Routes')
     .setDescription(
@@ -75,6 +81,7 @@ async function bootstrap() {
     Object.keys(employeeDocument.paths).forEach((path) => {
       if (
         !path.includes('/employee') &&
+        !path.includes('/manager/attendances') &&
         !path.includes('/auth') &&
         !path.includes('/uploads')
       ) {
@@ -86,6 +93,8 @@ async function bootstrap() {
   SwaggerModule.setup('api/v1/employee/docs', app, employeeDocument);
 
   await app.listen(port);
+
   console.log(`🚀 ${appName} is running on : ${port}`);
 }
+
 await bootstrap();

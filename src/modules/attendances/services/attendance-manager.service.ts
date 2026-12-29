@@ -133,7 +133,7 @@ export class AttendanceManagerService {
     return await this.findAttendanceById(id);
   }
 
-  async create(dto: CreateManagerAttendanceDto) {
+  async create(dto: CreateManagerAttendanceDto, managerId: number) {
     await this.findEmployee(dto.userId);
 
     const checkInTime = new Date(dto.checkInTime);
@@ -171,6 +171,7 @@ export class AttendanceManagerService {
       checkInTime,
       checkOutTime,
       notes: dto.notes ?? null,
+      createdBy: { id: managerId } as User,
     });
 
     const savedAttendance = await this.attendanceRepo.save(attendance);
@@ -178,7 +179,11 @@ export class AttendanceManagerService {
     return await this.findAttendanceById(savedAttendance.id);
   }
 
-  async update(id: number, dto: UpdateManagerAttendanceDto) {
+  async update(
+    id: number,
+    dto: UpdateManagerAttendanceDto,
+    managerId: number,
+  ) {
     const attendance = await this.findAttendanceById(id);
 
     if (Object.values(dto).every(value => value === undefined)) {
@@ -207,6 +212,12 @@ export class AttendanceManagerService {
       attendance.notes = dto.notes;
     }
 
+    if (attendance.checkOutTime && !attendance.checkInTime) {
+      throw new BadRequestException(
+        'Check-in time is required when check-out time exists',
+      );
+    }
+
     if (
       attendance.checkInTime &&
       attendance.checkOutTime &&
@@ -218,18 +229,10 @@ export class AttendanceManagerService {
       );
     }
 
+    attendance.updatedBy = { id: managerId } as User;
+
     await this.attendanceRepo.save(attendance);
 
     return await this.findAttendanceById(id);
-  }
-
-  async remove(id: number) {
-    const attendance = await this.findAttendanceById(id);
-
-    await this.attendanceRepo.remove(attendance);
-
-    return {
-      message: 'Attendance record deleted successfully',
-    };
   }
 }

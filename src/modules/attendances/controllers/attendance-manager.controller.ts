@@ -2,14 +2,16 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   ParseIntPipe,
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
+
+import type { Request } from 'express';
 
 import {
   ApiBearerAuth,
@@ -25,6 +27,13 @@ import { AttendanceManagerService } from '../services/attendance-manager.service
 import { CreateManagerAttendanceDto } from '../dto/create-manager-attendance.dto.js';
 import { UpdateManagerAttendanceDto } from '../dto/update-manager-attendance.dto.js';
 import { FilterManagerAttendanceDto } from '../dto/filter-manager-attendance.dto.js';
+
+interface AuthenticatedRequest extends Request {
+  user: {
+    id: number;
+    role: Role;
+  };
+}
 
 @ApiTags('Manager - Attendance')
 @ApiBearerAuth()
@@ -71,8 +80,9 @@ export class AttendanceManagerController {
   })
   async create(
     @Body() dto: CreateManagerAttendanceDto,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return await this.attendanceService.create(dto);
+    return await this.attendanceService.create(dto, req.user.id);
   }
 
   @Patch(':id')
@@ -82,17 +92,12 @@ export class AttendanceManagerController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateManagerAttendanceDto,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return await this.attendanceService.update(id, dto);
-  }
-
-  @Delete(':id')
-  @ApiOperation({
-    summary: 'Delete attendance record',
-  })
-  async remove(
-    @Param('id', ParseIntPipe) id: number,
-  ) {
-    return await this.attendanceService.remove(id);
+    return await this.attendanceService.update(
+      id,
+      dto,
+      req.user.id,
+    );
   }
 }

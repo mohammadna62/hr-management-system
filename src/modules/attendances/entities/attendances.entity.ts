@@ -31,6 +31,12 @@ export class Attendance {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
+  @ManyToOne(() => User, { nullable: true })
+  createdBy: Relation<User> | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  updatedBy: Relation<User> | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

@@ -1,3 +1,4 @@
+
 import { IsOptional, IsString, Matches } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -6,32 +7,32 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
  */
 export class FilterAttendanceDto {
   /**
-   * Start date (timestamp)
+   * Start date
    */
   @ApiPropertyOptional({
     description: 'Start date',
-    example: '2020/09/16',
+    example: '2026-09-16',
   })
+  @IsOptional()
   @IsString({ message: 'Start date must be a valid string' })
   @Matches(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, {
     message:
       'Invalid start date format. Expected format: yyyy-MM-dd (e.g. 2026-09-16)',
   })
-  @IsOptional()
   startTime?: string;
 
   /**
-   * End date (timestamp)
+   * End date
    */
   @ApiPropertyOptional({
     description: 'End date',
-    example: '2020/10/16',
+    example: '2026-10-16',
   })
+  @IsOptional()
   @IsString({ message: 'End date must be a valid string' })
   @Matches(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, {
     message:
-      'Invalid start date format. Expected format: yyyy-MM-dd (e.g. 2026-09-16)',
+      'Invalid end date format. Expected format: yyyy-MM-dd (e.g. 2026-10-16)',
   })
-  @IsOptional()
   endTime?: string;
 }
