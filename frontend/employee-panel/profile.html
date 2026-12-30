@@ -265,19 +265,6 @@
     // Load profile information
     async function loadProfile() {
       try {
-        /*
-          The GET endpoint must return:
-          {
-            firstName,
-            lastName,
-            mobile,
-            email
-          }
-
-          Replace the URL below with the actual GET route
-          implemented in the backend.
-        */
-
         const result = await apiRequest({
           url: '/employee/profile',
           method: 'GET',
@@ -292,6 +279,11 @@
           mobile: profile.mobile ?? '',
           email: profile.email ?? ''
         };
+
+        // Synchronize localStorage with backend data
+        localStorage.setItem('firstName', originalProfile.firstName);
+        localStorage.setItem('lastName', originalProfile.lastName);
+        localStorage.setItem('email', originalProfile.email);
 
         fillForm(originalProfile);
 
@@ -352,6 +344,12 @@
           body: payload
         });
 
+        // Update localStorage after successful API response
+        localStorage.setItem('firstName', payload.firstName);
+        localStorage.setItem('lastName', payload.lastName);
+        localStorage.setItem('email', payload.email ?? '');
+
+        // Update local profile data
         originalProfile = {
           ...originalProfile,
           ...payload,
@@ -359,6 +357,14 @@
         };
 
         fillForm(originalProfile);
+
+        // Update header immediately
+        const headerName = document.querySelector('.app-header-name');
+
+        if (headerName) {
+          headerName.textContent =
+            `${payload.firstName} ${payload.lastName}`.trim();
+        }
 
         showToast(
           'Profile updated successfully.',
