@@ -100,29 +100,26 @@
         cursor: pointer;
       }
 
-      .tabs {
+      .mode-switch {
         display: flex;
-        gap: 8px;
-        margin-top: 14px;
-        width: 100%;
+        justify-content: flex-end;
+        margin-top: 10px;
       }
 
-      .tab {
-        flex: 1;
-        min-width: 0;
-        padding: 11px;
+      .mode-switch-btn {
+        width: 50%;
+        padding: 9px;
         border: 1px solid #e5e7eb;
-        border-radius: 12px;
+        border-radius: 10px;
         background: #fff;
-        color: #374151;
+        color: #4f46e5;
         cursor: pointer;
-        font-size: 14px;
+        font-family: inherit;
+        font-size: 13px;
       }
 
-      .tab.active {
-        background: #4f46e5;
-        color: #fff;
-        border-color: #4f46e5;
+      .mode-switch-btn:hover {
+        background: #f5f3ff;
       }
 
       [hidden] {
@@ -197,12 +194,12 @@
         </button>
       </form>
 
-      <div class="tabs">
-        <button type="button" class="tab active" id="loginTab">
-          Sign In
-        </button>
-
-        <button type="button" class="tab" id="registerTab">
+      <div class="mode-switch">
+        <button
+          type="button"
+          class="mode-switch-btn"
+          id="modeSwitchBtn"
+        >
           Register
         </button>
       </div>
@@ -217,8 +214,7 @@
       let selectedRole = 'employee';
 
       const authForm = document.getElementById('authForm');
-      const loginTab = document.getElementById('loginTab');
-      const registerTab = document.getElementById('registerTab');
+      const modeSwitchBtn = document.getElementById('modeSwitchBtn');
       const rolesContainer = document.getElementById('roles');
 
       const registrationFields = document.getElementById(
@@ -252,9 +248,6 @@
 
         const isLogin = mode === 'login';
 
-        loginTab.classList.toggle('active', isLogin);
-        registerTab.classList.toggle('active', !isLogin);
-
         rolesContainer.hidden = !isLogin;
         registrationFields.hidden = isLogin;
         confirmPasswordGroup.hidden = isLogin;
@@ -264,7 +257,8 @@
 
         confirmPasswordInput.required = !isLogin;
 
-        submitBtn.textContent = isLogin ? 'Sign In' : 'Register';
+        submitBtn.textContent = isLogin ? 'Login' : 'Register';
+        modeSwitchBtn.textContent = isLogin ? 'Register' : 'Login';
 
         document.getElementById('password').autocomplete =
           isLogin ? 'current-password' : 'new-password';
@@ -284,13 +278,13 @@
         }
       }
 
-      loginTab.addEventListener('click', () => {
-        switchMode('login');
+      // Toggle between Login and Register
+      modeSwitchBtn.addEventListener('click', () => {
+        switchMode(currentMode === 'login' ? 'register' : 'login');
       });
 
-      registerTab.addEventListener('click', () => {
-        switchMode('register');
-      });
+      // Initialize Login mode
+      switchMode('login');
 
       // Form submission
       authForm.addEventListener('submit', async (event) => {
