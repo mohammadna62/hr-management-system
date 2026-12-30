@@ -52,15 +52,17 @@ export class AttendanceManagerService {
   }
 
   private attendanceQuery() {
-    return this.attendanceRepo
-      .createQueryBuilder('attendance')
-      .leftJoin('attendance.user', 'user')
-      .addSelect([
-        'user.id',
-        'user.mobile',
-        'user.role',
-      ]);
-  }
+  return this.attendanceRepo
+    .createQueryBuilder('attendance')
+    .leftJoin('attendance.user', 'user')
+    .addSelect([
+      'user.id',
+      'user.firstName',
+      'user.lastName',
+      'user.mobile',
+      'user.role',
+    ]);
+}
 
   private async findAttendanceById(id: number): Promise<Attendance> {
     const attendance = await this.attendanceQuery()
