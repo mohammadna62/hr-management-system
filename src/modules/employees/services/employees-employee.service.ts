@@ -1,3 +1,4 @@
+
 import {
   BadRequestException,
   Injectable,
@@ -16,6 +17,26 @@ export class EmployeesEmployeeService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
   ) {}
+
+  async getProfile(userId: number) {
+    const user = await this.userRepo.findOne({
+      where: { id: userId },
+      select: {
+        id: true,
+        mobile: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        role: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
+  }
 
   async updateProfile(
     userId: number,

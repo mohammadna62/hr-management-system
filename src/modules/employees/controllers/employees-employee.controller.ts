@@ -1,6 +1,8 @@
+
 import {
   Body,
   Controller,
+  Get,
   Patch,
   Request as Req,
 } from '@nestjs/common';
@@ -33,6 +35,15 @@ export class EmployeesEmployeeController {
   constructor(
     private readonly employeesEmployeeService: EmployeesEmployeeService,
   ) {}
+
+  @Get()
+  async getProfile(
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.employeesEmployeeService.getProfile(
+      req.user.id,
+    );
+  }
 
   @Patch()
   async updateProfile(

@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../utils/app.css">
+
+  <style>
+    main {
+      max-width: 850px;
+      margin: 32px auto;
+      padding: 0 24px;
+    }
+
+    .page-title {
+      margin-bottom: 24px;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .profile-section-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      box-sizing: border-box;
+      background: #fff;
+      color: #1f2937;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .form-group input:disabled {
+      background: #f3f4f6;
+      cursor: not-allowed;
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: .9;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 30px;
+      color: var(--muted);
+    }
+
+    .error-message {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 0 16px;
+      }
+
+      .profile-card {
+        padding: 20px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Shared Header -->
+  <div id="app-header"></div>
+
+  <main>
+    <div class="page-title">
+      <h2>My Profile</h2>
+      <p>View and update your personal information.</p>
+    </div>
+
+    <section class="profile-card">
+
+      <div class="profile-section-title">
+        Personal Information
+      </div>
+
+      <div id="loading" class="loading">
+        Loading profile information...
+      </div>
+
+      <form id="profileForm" hidden>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input
+              type="text"
+              id="firstName"
+              name="firstName"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input
+              type="text"
+              id="lastName"
+              name="lastName"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="mobile">Mobile Number</label>
+            <input
+              type="text"
+              id="mobile"
+              name="mobile"
+              disabled
+            />
+            <span class="field-note">
+              Mobile number cannot be changed here.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+            />
+          </div>
+
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            id="cancelBtn"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="saveBtn"
+          >
+            Save Changes
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+  </main>
+
+  <!-- Shared Scripts -->
+  <script src="../utils/api.js"></script>
+  <script src="../utils/header.js"></script>
+  <script src="../utils/toast.js"></script>
+
+  <script>
+    const profileForm = document.getElementById('profileForm');
+    const loading = document.getElementById('loading');
+
+    const firstNameInput = document.getElementById('firstName');
+    const lastNameInput = document.getElementById('lastName');
+    const mobileInput = document.getElementById('mobile');
+    const emailInput = document.getElementById('email');
+
+    const saveBtn = document.getElementById('saveBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const errorMessage = document.getElementById('errorMessage');
+
+    let originalProfile = null;
+
+    // Check employee authentication
+    const role = localStorage.getItem('role');
+
+    if (!localStorage.getItem('accessToken') || role !== 'employee') {
+      window.location.replace('../login.html');
+    }
+
+    // Load profile information
+    async function loadProfile() {
+      try {
+        /*
+          The GET endpoint must return:
+          {
+            firstName,
+            lastName,
+            mobile,
+            email
+          }
+
+          Replace the URL below with the actual GET route
+          implemented in the backend.
+        */
+
+        const result = await apiRequest({
+          url: '/employee/profile',
+          method: 'GET',
+          auth: true
+        });
+
+        const profile = result.data ?? result;
+
+        originalProfile = {
+          firstName: profile.firstName ?? '',
+          lastName: profile.lastName ?? '',
+          mobile: profile.mobile ?? '',
+          email: profile.email ?? ''
+        };
+
+        fillForm(originalProfile);
+
+        loading.hidden = true;
+        profileForm.hidden = false;
+
+      } catch (error) {
+        loading.textContent = 'Unable to load profile information.';
+
+        showToast(
+          error.message || 'Failed to load profile.',
+          'error'
+        );
+      }
+    }
+
+    // Fill form fields
+    function fillForm(profile) {
+      firstNameInput.value = profile.firstName;
+      lastNameInput.value = profile.lastName;
+      mobileInput.value = profile.mobile;
+      emailInput.value = profile.email;
+    }
+
+    // Cancel changes
+    cancelBtn.addEventListener('click', () => {
+      if (originalProfile) {
+        fillForm(originalProfile);
+      }
+
+      errorMessage.textContent = '';
+    });
+
+    // Update employee profile
+    profileForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      errorMessage.textContent = '';
+
+      if (!profileForm.reportValidity()) {
+        return;
+      }
+
+      const payload = {
+        firstName: firstNameInput.value.trim(),
+        lastName: lastNameInput.value.trim(),
+        email: emailInput.value.trim() || undefined
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        await apiRequest({
+          url: '/employee/profile',
+          method: 'PATCH',
+          auth: true,
+          body: payload
+        });
+
+        originalProfile = {
+          ...originalProfile,
+          ...payload,
+          email: payload.email ?? ''
+        };
+
+        fillForm(originalProfile);
+
+        showToast(
+          'Profile updated successfully.',
+          'success'
+        );
+
+      } catch (error) {
+        errorMessage.textContent =
+          error.message || 'Failed to update profile.';
+
+        showToast(
+          error.message || 'Failed to update profile.',
+          'error'
+        );
+
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Changes';
+      }
+    });
+
+    // Initialize page
+    if (role === 'employee' && localStorage.getItem('accessToken')) {
+      loadProfile();
+    }
+  </script>
+
+</body>
+</html>
