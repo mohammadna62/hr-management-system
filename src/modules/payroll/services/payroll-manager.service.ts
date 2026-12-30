@@ -1,11 +1,12 @@
+
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { Payroll } from '../entities/payroll.entity.js';
-import { Repository } from 'typeorm';
 import { User } from '../../auth/entities/user.entity.js';
 import { CreatePayrollDto } from '../dto/create-payroll.dto.js';
 import { FilterPayrollDto } from '../dto/filter-payroll.dto.js';
@@ -21,28 +22,103 @@ export class PayrollManagerService {
     private readonly userRepo: Repository<User>,
   ) {}
 
+  private toAmount(value: number | string): bigint {
+    const amount = String(value);
+
+    if (!/^\d+$/.test(amount)) {
+      throw new BadRequestException(
+        'Payroll amounts must be non-negative integers.',
+      );
+    }
+
+    const result = BigInt(amount);
+
+    if (result > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new BadRequestException(
+        'Payroll amount exceeds the supported maximum value.',
+      );
+    }
+
+    return result;
+  }
+
+  private calculateTotal(
+    baseSalary: number | string,
+    bonuses: number | string,
+    deduction: number | string,
+  ): number {
+    const total =
+      this.toAmount(baseSalary) +
+      this.toAmount(bonuses) -
+      this.toAmount(deduction);
+
+    if (total < 0n) {
+      throw new BadRequestException(
+        'Total payroll amount cannot be negative.',
+      );
+    }
+
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new BadRequestException(
+        'Total payroll amount exceeds the supported maximum value.',
+      );
+    }
+
+    return Number(total);
+  }
+
+  private handleDatabaseError(error: unknown): never {
+    if (error instanceof QueryFailedError) {
+      const driverError = error.driverError as { code?: string };
+
+      if (
+        [
+          'ER_WARN_DATA_OUT_OF_RANGE',
+          'ER_DATA_OUT_OF_RANGE',
+          'ER_WARN_DATA_TRUNCATED',
+        ].includes(driverError.code || '')
+      ) {
+        throw new BadRequestException(
+          'One or more payroll amounts are outside the allowed range.',
+        );
+      }
+    }
+
+    throw error;
+  }
+
   async create(dto: CreatePayrollDto) {
-    const user = await this.userRepo.findOne({ where: { id: dto.userId } });
-    if (!user) throw new NotFoundException('User not found');
+    const user = await this.userRepo.findOne({
+      where: { id: dto.userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
     const existing = await this.payrollRepo.findOne({
       where: {
         user: { id: dto.userId },
         salaryPeriod: dto.salaryPeriod,
       },
     });
-    if (existing)
+
+    if (existing) {
       throw new BadRequestException(
         'A payslip has already been issued for this salary period.',
       );
-
-    const bonuses = dto.bonuses || 0;
-    const deduction = dto.deductions || 0;
-    const totalAmount = dto.baseSalary + bonuses - deduction;
-
-    let paymentDate;
-    if (dto.status) {
-      if (dto.status == PayrollStatus.PAID) paymentDate = new Date();
     }
+
+    const bonuses = dto.bonuses ?? 0;
+    const deduction = dto.deductions ?? 0;
+
+    const totalAmount = this.calculateTotal(
+      dto.baseSalary,
+      bonuses,
+      deduction,
+    );
+
+    const status = dto.status ?? PayrollStatus.PENDING;
 
     const payroll = this.payrollRepo.create({
       user,
@@ -51,13 +127,19 @@ export class PayrollManagerService {
       bonuses,
       deduction,
       totalAmount,
-      paymentDate: paymentDate || null,
-      status: dto.status || PayrollStatus.PENDING,
-      notes: dto.notes || null,
+      paymentDate:
+        status === PayrollStatus.PAID ? new Date() : null,
+      status,
+      notes: dto.notes ?? null,
     });
 
-    return this.payrollRepo.save(payroll);
+    try {
+      return await this.payrollRepo.save(payroll);
+    } catch (error) {
+      this.handleDatabaseError(error);
+    }
   }
+
   async findAll(filters: FilterPayrollDto) {
     const queryBuilder = this.payrollRepo
       .createQueryBuilder('payrolls')
@@ -81,40 +163,69 @@ export class PayrollManagerService {
       });
     }
 
-    return await queryBuilder
+    return queryBuilder
       .orderBy('payrolls.salaryPeriod', 'DESC')
       .addOrderBy('payrolls.createdAt', 'DESC')
       .getMany();
   }
+
   async update(id: number, dto: UpdatePayrollDto) {
     const payroll = await this.findOne(id);
 
-    this.payrollRepo.merge(payroll, {
-      salaryPeriod: dto.salaryPeriod,
-      baseSalary: dto.baseSalary,
-      bonuses: dto.bonuses,
-      deduction: dto.deductions,
-      status: dto.status,
-    });
+    if (dto.salaryPeriod !== undefined) {
+      payroll.salaryPeriod = dto.salaryPeriod;
+    }
+
+    if (dto.baseSalary !== undefined) {
+      payroll.baseSalary = dto.baseSalary;
+    }
+
+    if (dto.bonuses !== undefined) {
+      payroll.bonuses = dto.bonuses;
+    }
+
+    if (dto.deductions !== undefined) {
+      payroll.deduction = dto.deductions;
+    }
+
+    if (dto.status !== undefined) {
+      payroll.status = dto.status;
+    }
+
+    if (dto.notes !== undefined) {
+      payroll.notes = dto.notes;
+    }
 
     if (dto.status === PayrollStatus.PAID && !payroll.paymentDate) {
       payroll.paymentDate = new Date();
     }
 
-    payroll.totalAmount =
-      payroll.baseSalary + payroll.bonuses - payroll.deduction;
+    payroll.totalAmount = this.calculateTotal(
+      payroll.baseSalary,
+      payroll.bonuses,
+      payroll.deduction,
+    );
 
-    return await this.payrollRepo.save(payroll);
+    try {
+      return await this.payrollRepo.save(payroll);
+    } catch (error) {
+      this.handleDatabaseError(error);
+    }
   }
+
   async findOne(id: number) {
     const payroll = await this.payrollRepo.findOne({
       where: { id },
       relations: { user: true },
     });
-    if (!payroll) throw new NotFoundException('Payroll not found');
+
+    if (!payroll) {
+      throw new NotFoundException('Payroll not found');
+    }
 
     return payroll;
   }
+
   async remove(id: number) {
     const payroll = await this.findOne(id);
     await this.payrollRepo.remove(payroll);

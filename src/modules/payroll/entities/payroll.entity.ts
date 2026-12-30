@@ -1,3 +1,4 @@
+
 import {
   Column,
   CreateDateColumn,
@@ -6,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+
 import { User } from '../../auth/entities/user.entity.js';
 import type { Relation } from 'typeorm';
 import { PayrollStatus } from '../enums/payroll-status.enum.js';
@@ -21,19 +23,33 @@ export class Payroll {
   @Column({ type: 'varchar', length: 7 })
   salaryPeriod: string;
 
-  @Column()
+  @Column({ type: 'decimal', precision: 20, scale: 0 })
   baseSalary: number;
 
-  @Column({ default: 0 })
+  @Column({
+    type: 'decimal',
+    precision: 20,
+    scale: 0,
+    default: 0,
+  })
   bonuses: number;
 
-  @Column({ default: 0 })
+  @Column({
+    type: 'decimal',
+    precision: 20,
+    scale: 0,
+    default: 0,
+  })
   deduction: number;
 
-  @Column()
+  @Column({ type: 'decimal', precision: 20, scale: 0 })
   totalAmount: number;
 
-  @Column({ type: 'enum', enum: PayrollStatus, default: PayrollStatus.PENDING })
+  @Column({
+    type: 'enum',
+    enum: PayrollStatus,
+    default: PayrollStatus.PENDING,
+  })
   status: PayrollStatus;
 
   @Column({ type: 'timestamp', nullable: true })

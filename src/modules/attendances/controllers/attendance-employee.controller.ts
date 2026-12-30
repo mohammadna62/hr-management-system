@@ -2,12 +2,14 @@ import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { AttendanceEmployeeService } from '../services/attendance-employee.service.js';
 import { Role } from '../../../shared/enums/user-role.enum.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CheckInOutDto } from '../dto/check-in-out.dto.js';
 import { User } from '../../../common/decorators/user.decorator.js';
 import { Attendance } from '../entities/attendances.entity.js';
 import { FilterAttendanceDto } from '../dto/filter-attendance.dto.js';
 
+
+@ApiTags('Employee - Attendance')
 @ApiBearerAuth()
 @Roles(Role.EMPLOYEE)
 @Controller('employee/attendance')
